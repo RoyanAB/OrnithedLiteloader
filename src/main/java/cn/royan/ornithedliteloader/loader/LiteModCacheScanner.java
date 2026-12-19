@@ -51,9 +51,16 @@ public final class LiteModCacheScanner
             {
                 continue;
             }
-            try
+            try (java.nio.file.DirectoryStream<Path> stream = Files.newDirectoryStream(directory))
             {
-                for (Path path : Files.newDirectoryStream(directory))
+                List<Path> paths = new ArrayList<Path>();
+                for (Path path : stream)
+                {
+                    paths.add(path);
+                }
+                // Keep duplicate-mod resolution deterministic regardless of filesystem enumeration order.
+                Collections.sort(paths);
+                for (Path path : paths)
                 {
                     if (!Files.isRegularFile(path) && !Files.isDirectory(path))
                     {

@@ -40,6 +40,7 @@ public final class PacketEventTransformer
 
     private static final Object LOCK = new Object();
     private static volatile boolean initialized;
+    private static volatile boolean initializing;
     private static Map<String, PacketNode> packets = new HashMap<String, PacketNode>();
     private static String processPacketName;
     private static String processPacketDesc;
@@ -51,16 +52,17 @@ public final class PacketEventTransformer
 
     public static void initialize()
     {
-        if (initialized)
+        if (initialized || initializing)
         {
             return;
         }
         synchronized (LOCK)
         {
-            if (initialized)
+            if (initialized || initializing)
             {
                 return;
             }
+            initializing = true;
             try
             {
                 MappingUtils.ClassMember bridge = MappingUtils.mapMethod(
@@ -99,11 +101,19 @@ public final class PacketEventTransformer
             {
                 Log.severe(th, "Unable to initialize packet event hooks");
             }
+            finally
+            {
+                initializing = false;
+            }
         }
     }
 
     public static byte[] transform(String className, byte[] bytes)
     {
+        if (!initialized)
+        {
+            initialize();
+        }
         if (!initialized || bytes == null)
         {
             return null;

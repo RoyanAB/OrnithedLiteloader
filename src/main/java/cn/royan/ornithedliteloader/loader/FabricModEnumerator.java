@@ -111,17 +111,12 @@ public class FabricModEnumerator implements LoaderEnumerator
             this.containersById.put(identifier, container);
         }
 
+        Map<String, FabricLoadableModFile> enabledCandidates = new LinkedHashMap<String, FabricLoadableModFile>();
         for (FabricLoadableModFile container : candidates.values())
         {
             if (!this.checkAPIRequirements(container))
             {
                 Log.warning("Skipping %s: missing required APIs %s", container.getIdentifier(), container.getMissingAPIs());
-                this.disabledContainers.add(new NonMod(container, false));
-                continue;
-            }
-            if (!this.checkDependencies(container))
-            {
-                Log.warning("Skipping %s: missing dependencies %s", container.getIdentifier(), container.getMissingDependencies());
                 this.disabledContainers.add(new NonMod(container, false));
                 continue;
             }
@@ -131,7 +126,29 @@ public class FabricModEnumerator implements LoaderEnumerator
                 this.disabledContainers.add(new NonMod(container, false));
                 continue;
             }
+            enabledCandidates.put(container.getIdentifier(), container);
+        }
 
+        // Resolve dependencies against enabled containers to a fixed point, so a
+        // missing or disabled dependency also disables everything that depends on it.
+        boolean changed = true;
+        while (changed)
+        {
+            changed = false;
+            for (FabricLoadableModFile container : new ArrayList<FabricLoadableModFile>(enabledCandidates.values()))
+            {
+                if (!this.checkDependencies(container))
+                {
+                    Log.warning("Skipping %s: missing dependencies %s", container.getIdentifier(), container.getMissingDependencies());
+                    enabledCandidates.remove(container.getIdentifier());
+                    this.disabledContainers.add(new NonMod(container, false));
+                    changed = true;
+                }
+            }
+        }
+
+        for (FabricLoadableModFile container : enabledCandidates.values())
+        {
             boolean found = false;
             for (String className : container.getContainedClassNames())
             {
@@ -243,7 +260,11 @@ public class FabricModEnumerator implements LoaderEnumerator
         boolean result = true;
         for (String dependency : base.getDependencies())
         {
-            if (!this.containersById.containsKey(dependency.toLowerCase(Locale.ENGLISH)))
+            LoadableMod<?> dependencyContainer = this.containersById.get(dependency.toLowerCase(Locale.ENGLISH));
+            if (dependencyContainer == null
+                    || !dependencyContainer.getMissingAPIs().isEmpty()
+                    || !dependencyContainer.getMissingDependencies().isEmpty()
+                    || !dependencyContainer.isEnabled(this.environment))
             {
                 base.registerMissingDependency(dependency);
                 result = false;

@@ -19,6 +19,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.jar.JarFile;
+import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
 
@@ -87,6 +89,42 @@ public class FabricLoadableModFile implements LoadableMod<File>, MixinContainer<
         this.requiredAPIs.addAll(LiteModMetadata.getList(this.metadata, "requiredAPIs", ","));
         this.mixinConfigs.addAll(LiteModMetadata.getList(this.metadata, "mixinConfigs", ","));
         this.classTransformerClassNames.addAll(LiteModMetadata.getList(this.metadata, "classTransformerClasses", ","));
+        this.readManifestMixinConfigs();
+    }
+
+    /**
+     * Older litemods may declare MixinConfigs in META-INF/MANIFEST.MF rather than litemod.json.
+     */
+    private void readManifestMixinConfigs()
+    {
+        if (!this.file.isFile())
+        {
+            return;
+        }
+        try (JarFile jar = new JarFile(this.file))
+        {
+            Manifest manifest = jar.getManifest();
+            if (manifest == null)
+            {
+                return;
+            }
+            String configs = manifest.getMainAttributes().getValue("MixinConfigs");
+            if (configs == null)
+            {
+                return;
+            }
+            for (String config : configs.split(","))
+            {
+                config = config.trim();
+                if (!config.isEmpty())
+                {
+                    this.mixinConfigs.add(config);
+                }
+            }
+        }
+        catch (IOException ignored)
+        {
+        }
     }
 
     public List<String> getClassTransformerClassNames()
