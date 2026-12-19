@@ -2,8 +2,12 @@ package cn.royan.ornithedliteloader.bootstrap;
 
 import cn.royan.ornithedliteloader.loader.FabricEnvironment;
 import cn.royan.ornithedliteloader.loader.FabricProperties;
+import com.mumfrey.liteloader.api.LiteAPI;
+import com.mumfrey.liteloader.common.LoadingProgress;
 import com.mumfrey.liteloader.core.LiteLoader;
+import com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
+import com.mumfrey.liteloader.launch.LoaderProperties;
 import cn.royan.ornithedliteloader.util.Log;
 import net.fabricmc.loader.api.FabricLoader;
 
@@ -46,6 +50,22 @@ public final class FabricBootstrap
                     properties
             );
             environment.getEnumerator().onPreInit();
+
+            //port: equivalent of LiteLoaderTweaker.preBeginGame without LaunchWrapper
+            try
+            {
+                LiteAPI api = environment.getAPIProvider().getAPI("liteloader");
+                if (api instanceof LiteLoaderCoreAPI)
+                {
+                    ((LiteLoaderCoreAPI)api).getObjectFactory().preBeginGame();
+                }
+                LoadingProgress.setEnabled(properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_LOADING_BAR, true));
+            }
+            catch (Throwable th)
+            {
+                Log.warning(th, "Error during LiteLoader preBeginGame");
+            }
+
             LiteLoader.createFabricInstance(environment, properties);
             LiteLoader.invokeFabricInit();
         }
