@@ -57,11 +57,14 @@ The dev `runClient` task can be run with:
   - `spasm` is only a `compileOnly` dependency in the build because the Fabric layer only compiles against its transformer API; the runtime SpASM mod is provided by Mod Remapping API.
   - The client run config sets `fabric-mod-remapper-api.dev=true` so Mod Remapping API uses its bundled TinyRemapper/MappingIO classes in this dev setup.
 - LaunchWrapper is embedded into the final jar only for legacy API type compatibility; its tweaker/classloader pipeline is not used.
+- Realms is not present in production. The Realms dependency is compile-only for the legacy `JoinGameListener` API; the real non-UI Realms compatibility classes (dto/util/client/exception) are embedded in the final jar, while `RealmsMainScreen`/the Realms UI and its mixin/optional mixin config were removed. Realms-specific event hooks are no-ops (the `RealmsServer` argument is always `null`).
+- ASM is supplied by Fabric Loader at runtime and is intentionally not bundled or relocated, because LiteLoader's public transformer API exposes `org.objectweb.asm` types to litemod transformers.
 
 ## Compatibility notes
 
 - `classTransformerClasses` from litemod metadata are supported via SPASM raw class transformations.
 - Legacy (Mixin 0.7-era) `@Overwrite` methods with lower visibility than the target are widened to `public` in the remapped cache jar (needed by e.g. Carpet Client).
 - `tweakClass` and old LiteLoader JSON `ModEvents`/legacy event-injection transformer classes are not supported and their dead source files were removed.
+- Realms is no longer supported: `JoinGameListener` keeps its legacy signature, but its `RealmsServer` argument is always `null`.
 - Packet events are injected into all LiteLoader packet classes by `PacketEventTransformer`; this drives `PluginChannelListener`, `ChatListener`/`ChatFilter`, `JoinGameListener`, `PreJoinGameListener`, `PostLoginListener`, `ServerChatFilter`, `PacketHandler` and the permissions manager.
 - Tested in development with Carpet Client, Item Scroller, Litematica, MaLiLib, MiniHUD, TellMe and Tweakeroo: remapping, mixin application, class transformer execution, resource pack registration, packet event dispatch and gameplay startup all work.

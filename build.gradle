@@ -25,8 +25,9 @@ repositories {
 }
 
 configurations {
-	// Only used to embed LaunchWrapper compatibility classes in the final mod jar.
+	// Used to embed compatibility classes needed by the legacy LiteLoader API in the final mod jar.
 	launchWrapperBundle
+	realmsBundle
 }
 
 dependencies {
@@ -36,19 +37,27 @@ dependencies {
 	// port: build LiteLoader's original MCP-named sources without renaming them
 	mappings ploceus.mcpMappings('stable', '1.12', '39')
 
-	// Realms was a separate vanilla 1.12.2 library referenced by LiteLoader's client API
-	implementation 'com.mojang:realms:1.10.22'
+	// Realms is absent in production. Compile against the real legacy API and embed only the
+	// non-UI Realms compatibility classes (the Realms screen/mixin integration is removed).
+	compileOnly 'com.mojang:realms:1.10.22'
+	realmsBundle 'com.mojang:realms:1.10.22'
 
-	// LiteLoader's bytecode utilities use ASM; compile against the ASM major used by Fabric Loader
+	// LiteLoader's bytecode utilities use ASM; Fabric Loader provides ASM at runtime.
+	// Do not bundle or relocate ASM here: LiteLoader's public ClassTransformer/ByteCodeUtilities
+	// API exposes org.objectweb.asm types that litemod class transformers link against.
 	implementation 'org.ow2.asm:asm:9.8'
 	implementation 'org.ow2.asm:asm-commons:9.8'
 	implementation 'org.ow2.asm:asm-tree:9.8'
 	implementation 'org.ow2.asm:asm-util:9.8'
 	implementation 'org.ow2.asm:asm-analysis:9.8'
 
-	// LiteLoader's original API signatures reference LaunchWrapper types; do not use its tweaker pipeline
-	implementation('net.minecraft:launchwrapper:1.12') {
-		exclude group: 'org.ow2.asm' // avoid duplicate ASM classes with Fabric Loader
+	// LiteLoader's original API signatures reference LaunchWrapper types; do not use its tweaker pipeline.
+	// It is only needed in development runs; the compatibility classes are embedded in the final mod jar.
+	compileOnly('net.minecraft:launchwrapper:1.12') {
+		exclude group: 'org.ow2.asm' // Fabric Loader provides the ASM runtime
+	}
+	runtimeOnly('net.minecraft:launchwrapper:1.12') {
+		exclude group: 'org.ow2.asm'
 	}
 	launchWrapperBundle('net.minecraft:launchwrapper:1.12') {
 		exclude group: 'org.ow2.asm'
@@ -114,6 +123,16 @@ jar {
 		configurations.launchWrapperBundle.files.collect { zipTree(it) }
 	}) {
 		include 'net/minecraft/launchwrapper/**'
+	}
+	// port: ship the real (non-UI) Realms compatibility classes needed by LiteLoader's legacy API types
+	from({
+		configurations.realmsBundle.files.collect { zipTree(it) }
+	}) {
+		include 'com/mojang/realmsclient/dto/**'
+		include 'com/mojang/realmsclient/util/**'
+		include 'com/mojang/realmsclient/client/**'
+		include 'com/mojang/realmsclient/exception/**'
+		include 'com/mojang/realmsclient/RealmsVersion.class'
 	}
 }
 

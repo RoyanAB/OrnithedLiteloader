@@ -45,6 +45,7 @@ import net.minecraft.util.text.TextComponentString;
  */
 public class PacketEventsClient extends PacketEvents
 {
+    //port: Realms is absent in production; field is kept (always null) for compatibility
     private static RealmsServer joiningRealm;
 
     private FastIterableDeque<JoinGameListener>    joinGameListeners    = new HandlerList<JoinGameListener>(JoinGameListener.class);
@@ -117,7 +118,7 @@ public class PacketEventsClient extends PacketEvents
 
     public static void onJoinRealm(RealmsServer server)
     {
-        PacketEventsClient.joiningRealm = server;
+        //port: Realms is absent in production; keep the Realms event hook as a no-op
     }
 
     @Override
@@ -177,6 +178,7 @@ public class PacketEventsClient extends PacketEvents
      */
     private void postJoinGame(PacketEventInfo<Packet<?>> e, INetHandler netHandler, SPacketJoinGame packet)
     {
+        //port: Realms is absent in production; the compatibility field is always null
         this.joinGameListeners.all().onJoinGame(netHandler, packet, Minecraft.getMinecraft().getCurrentServerData(), PacketEventsClient.joiningRealm);
         PacketEventsClient.joiningRealm = null;
 

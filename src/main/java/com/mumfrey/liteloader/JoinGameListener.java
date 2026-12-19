@@ -30,5 +30,6 @@ public interface JoinGameListener extends LiteMod
      * @param realmsServer If connecting to a realm, a reference to the
      *      RealmsServer object
      */
+    //port: production no longer ships Realms; realmsServer is always null, signature kept for compatibility
     public abstract void onJoinGame(INetHandler netHandler, SPacketJoinGame joinGamePacket, ServerData serverData, RealmsServer realmsServer);
 }

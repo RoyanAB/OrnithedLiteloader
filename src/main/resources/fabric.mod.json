@@ -23,8 +23,7 @@
 	"mixins": [
 		"mixins.liteloader.core.json",
 		"mixins.liteloader.client.json",
-		"mixins.liteloader.client.preinit.json",
-		"mixins.liteloader.client.optional.json"
+		"mixins.liteloader.client.preinit.json"
 	],
 	"depends": {
 		"fabricloader": ">=0.17.3",
