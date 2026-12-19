@@ -61,6 +61,15 @@ loom {
 	}
 }
 
+// port: never block automated dev runs on Loom's Windows Microsoft credential prompt
+tasks.configureEach {
+	if (it.name == 'runClient' || it.name == 'runServer') {
+		if (it.hasProperty('microsoftAuthenticationEnabled')) {
+			it.microsoftAuthenticationEnabled.set(false)
+		}
+	}
+}
+
 processResources {
 	inputs.property 'version', version
 

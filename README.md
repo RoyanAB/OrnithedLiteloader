@@ -49,9 +49,10 @@ The dev `runClient` task can be run with:
 
 1. Mod Remapping API discovers `.litemod`/`.jar`/`.zip` files in `mods/` and `mods/1.12.2/` and writes remapped jars
    into its `liteloader` cache.
-2. The `preLaunch` entrypoint scans that cache, applies the legacy mixin compatibility patch, adds the jars to the
-   Fabric classpath, registers litemod mixin configs, and loads litemod class transformers through SPASM (
-   `BEFORE_MIXINS`).
+2. The `preLaunch` entrypoint scans that cache, resolves enabled/dependency-valid litemods, applies the legacy
+   mixin compatibility patch, adds the enabled jars to the Fabric classpath, registers litemod mixin configs, and
+   loads litemod class transformers through SPASM (`BEFORE_MIXINS`). Disabled or dependency-missing litemods do not
+   contribute mixins or transformers.
 3. LiteLoader's original lifecycle is initialized from the existing `MixinMinecraft` hook. The original
    `LiteLoaderMods`, `ConfigManager`, API manager, plugin channels, permissions, resource packs and event broker are
    reused.
@@ -60,7 +61,7 @@ The dev `runClient` task can be run with:
 
 - Minecraft 1.12.2
 - Fabric Loader 0.17.3+
-- [Mod Remapping API](https://modrinth.com/mod/mod-remapping-api) 1.27.0+ (1.30.0 used in development).
+- [Mod Remapping API](https://modrinth.com/mod/mod-remapping-api) 1.30.0+.
     - In production, install Mod Remapping API as a normal mod. It brings its own nested dependencies (SpASM, WFVAIO,
       etc.).
     - In development, `mod-remapping-api` stays a plain `implementation` dependency so Loom does not remap it and its
@@ -82,6 +83,11 @@ The dev `runClient` task can be run with:
 
 ## Compatibility notes
 
+- `loadingbar` now defaults to `false`; enable it explicitly in `liteconfig/liteloader.properties`.
+- Reflection calls in litemods (e.g. `Class.forName`, `getDeclaredField`/`getDeclaredMethod`) are bridged through
+  Mod Remapping API mappings, mirroring Fabricated-Rift's reflection compatibility helpers.
+- `MixinNetHandlerPlayServer` targets `CPacketPlayer.getY` instead of the inherited `EntityPlayerMP.posY` field,
+  because the inherited field target cannot be remapped reliably by Fabric's dev mixin remapper.
 - `classTransformerClasses` from litemod metadata are supported via SPASM raw class transformations.
 - Legacy (Mixin 0.7-era) `@Overwrite` methods with lower visibility than the target are widened to `public` in the
   remapped cache jar (needed by e.g. Carpet Client).

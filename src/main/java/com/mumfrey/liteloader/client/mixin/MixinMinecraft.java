@@ -76,6 +76,8 @@ public abstract class MixinMinecraft implements IMinecraft {
 		LoadingBar.initTextures();
 	}
 
+	// Note: an empty INVOKE target intentionally matches every invocation in init(),
+	// matching the original LiteLoader loading-bar behaviour; some IDE plugins flag it.
 	@Inject(method = "init()V", at = @At("INVOKE"))
 	private void progress(CallbackInfo ci) {
 		LoadingBar.incrementProgress();

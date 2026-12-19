@@ -6,7 +6,7 @@ import com.mumfrey.liteloader.launch.LoaderProperties;
 
 import java.io.File;
 import java.io.FileInputStream;
-import java.io.FileWriter;
+import java.io.FileOutputStream;
 import java.io.InputStream;
 import java.util.Properties;
 
@@ -101,6 +101,7 @@ public class FabricProperties implements LoaderProperties {
 	@Override
 	public void storeLastKnownModRevision(String modKey) {
 		this.properties.setProperty(modKey, String.valueOf(LiteLoaderVersion.CURRENT.getLoaderRevision()));
+		this.writeProperties();
 	}
 
 	@Override
@@ -110,8 +111,8 @@ public class FabricProperties implements LoaderProperties {
 			if (parent != null) {
 				parent.mkdirs();
 			}
-			try (FileWriter writer = new FileWriter(this.propertiesFile)) {
-				this.properties.store(writer, "Properties for LiteLoader " + LiteLoaderVersion.CURRENT);
+			try (FileOutputStream out = new FileOutputStream(this.propertiesFile)) {
+				this.properties.store(out, "Properties for LiteLoader " + LiteLoaderVersion.CURRENT);
 			}
 		} catch (Throwable th) {
 			Log.warning(th, "Error writing LiteLoader properties");

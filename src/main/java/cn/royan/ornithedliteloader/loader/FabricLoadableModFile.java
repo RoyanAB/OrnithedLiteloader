@@ -1,8 +1,10 @@
 package cn.royan.ornithedliteloader.loader;
 
 import cn.royan.ornithedliteloader.util.Log;
+import com.mumfrey.liteloader.api.manager.APIProvider;
+import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.interfaces.LoadableMod;
-import com.mumfrey.liteloader.interfaces.MixinContainer;
+import com.mumfrey.liteloader.interfaces.TweakContainer;
 import com.mumfrey.liteloader.launch.InjectionStrategy;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
 import net.minecraft.launchwrapper.LaunchClassLoader;
@@ -13,6 +15,7 @@ import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.*;
 import java.util.jar.JarFile;
+import java.util.regex.Matcher;
 import java.util.jar.Manifest;
 import java.util.zip.ZipEntry;
 import java.util.zip.ZipFile;
@@ -20,7 +23,7 @@ import java.util.zip.ZipFile;
 /**
  * A litemod container backed by the jar remapped by Mod Remapping API.
  */
-public class FabricLoadableModFile implements LoadableMod<File>, MixinContainer<File> {
+public class FabricLoadableModFile implements LoadableMod<File>, TweakContainer<File> {
 	private final File file;
 	private final Map<String, Object> metadata;
 	private final boolean valid;
@@ -102,8 +105,44 @@ public class FabricLoadableModFile implements LoadableMod<File>, MixinContainer<
 		}
 	}
 
+	@Override
+	public boolean hasTweakClass() {
+		return false;
+	}
+
+	@Override
+	public String getTweakClassName() {
+		return null;
+	}
+
+	@Override
+	public int getTweakPriority() {
+		return 0;
+	}
+
+	@Override
+	public String[] getClassPathEntries() {
+		return null;
+	}
+
+	@Override
+	public boolean hasClassTransformers() {
+		return !this.classTransformerClassNames.isEmpty();
+	}
+
+	@Override
 	public List<String> getClassTransformerClassNames() {
 		return Collections.unmodifiableList(this.classTransformerClassNames);
+	}
+
+	@Override
+	public boolean hasEventTransformers() {
+		return false;
+	}
+
+	public String[] getMetaValues(String metaKey, String separator) {
+		List<String> values = LiteModMetadata.getList(this.metadata, metaKey, separator);
+		return values.toArray(new String[0]);
 	}
 
 	@Override
@@ -128,7 +167,7 @@ public class FabricLoadableModFile implements LoadableMod<File>, MixinContainer<
 
 	@Override
 	public String getIdentifier() {
-		return this.modName.toLowerCase(Locale.ENGLISH);
+		return this.modName.trim().toLowerCase(Locale.ENGLISH);
 	}
 
 	@Override
@@ -144,16 +183,34 @@ public class FabricLoadableModFile implements LoadableMod<File>, MixinContainer<
 	@Override
 	public String getDescription(String key) {
 		if (!this.missingAPIs.isEmpty()) {
-			return "Missing APIs: " + this.missingAPIs;
+			return LiteLoader.translate("gui.description.missingapis", "\n" + this.compileMissingAPIList());
 		}
 		if (!this.missingDependencies.isEmpty()) {
-			return "Missing dependencies: " + this.missingDependencies;
+			return LiteLoader.translate("gui.description.missingdeps", "\n" + this.missingDependencies.toString());
 		}
 		String descriptionKey = "description";
 		if (key != null && !key.isEmpty()) {
 			descriptionKey = descriptionKey + "." + key.toLowerCase(Locale.ENGLISH);
 		}
 		return LiteModMetadata.getString(this.metadata, descriptionKey, LiteModMetadata.getString(this.metadata, "description", ""));
+	}
+
+	private String compileMissingAPIList() {
+		StringBuilder missingAPIList = new StringBuilder();
+		for (String missingAPI : this.missingAPIs) {
+			if (missingAPI == null) {
+				continue;
+			}
+			if (missingAPI.contains("@")) {
+				Matcher matcher = APIProvider.idAndRevisionPattern.matcher(missingAPI);
+				if (matcher.matches()) {
+					missingAPIList.append("   ").append(matcher.group(1)).append(" (revision ").append(matcher.group(2)).append(")\n");
+					continue;
+				}
+			}
+			missingAPIList.append("   ").append(missingAPI).append("\n");
+		}
+		return missingAPIList.toString();
 	}
 
 	@Override

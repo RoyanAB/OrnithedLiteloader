@@ -18,6 +18,8 @@ import java.io.File;
  * Fabric implementation of LiteLoader's LoaderEnvironment.
  */
 public class FabricEnvironment implements LoaderEnvironment {
+	public static final String PROFILE = "Fabric";
+
 	private final EnvironmentType type;
 	private final File gameDir;
 	private final File assetsDir;
@@ -26,7 +28,7 @@ public class FabricEnvironment implements LoaderEnvironment {
 	private final File configBaseFolder;
 	private final File commonConfigFolder;
 	private final File versionedConfigFolder;
-	private final String profile = "Fabric";
+	private final String profile = FabricEnvironment.PROFILE;
 	private final EnabledModsList enabledModsList;
 	private final Repository repository;
 	private final FabricCoreAPI coreAPI;

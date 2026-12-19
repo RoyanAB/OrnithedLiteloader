@@ -69,7 +69,9 @@ public class LiteLoaderModRemapper implements ModRemapper {
 
 			@Override
 			public String getDefaultPackage() {
-				return null;
+				// Match Fabricated-Rift: relocate default-package mod classes so they cannot
+				// collide with obfuscated Minecraft classes in the default package.
+				return "net/minecraft/unmapped/";
 			}
 		};
 	}
@@ -102,5 +104,42 @@ public class LiteLoaderModRemapper implements ModRemapper {
 
 	@Override
 	public void registerPostVisitors(VisitorInfos visitorInfos) {
+		// Reflection compatibility, mirroring Fabricated-Rift.
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "getDeclaredMethod",
+			"(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "getDeclaredMethod",
+				"(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", true));
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "getDeclaredField",
+			"(Ljava/lang/String;)Ljava/lang/reflect/Field;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "getDeclaredField",
+				"(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;", true));
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "getMethod",
+			"(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "getMethod",
+				"(Ljava/lang/Class;Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;", true));
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "getField",
+			"(Ljava/lang/String;)Ljava/lang/reflect/Field;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "getField",
+				"(Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/reflect/Field;", true));
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "forName",
+			"(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "forName",
+				"(Ljava/lang/String;ZLjava/lang/ClassLoader;)Ljava/lang/Class;", true));
+		visitorInfos.registerMethodInvocation(
+			"java/lang/Class", "forName",
+			"(Ljava/lang/String;)Ljava/lang/Class;",
+			VisitorInfos.classMember(
+				"cn/royan/ornithedliteloader/remap/ReflectionRemapper", "forName",
+				"(Ljava/lang/String;)Ljava/lang/Class;", true));
 	}
 }

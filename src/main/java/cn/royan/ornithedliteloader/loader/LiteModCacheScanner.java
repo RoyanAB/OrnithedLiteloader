@@ -3,6 +3,9 @@ package cn.royan.ornithedliteloader.loader;
 import cn.royan.ornithedliteloader.transform.LiteLoaderTransformerRegistry;
 import cn.royan.ornithedliteloader.transform.PacketEventTransformer;
 import cn.royan.ornithedliteloader.util.Log;
+import com.mumfrey.liteloader.api.manager.APIProvider;
+import com.mumfrey.liteloader.core.EnabledModsList;
+import com.mumfrey.liteloader.core.LiteLoaderVersion;
 import io.github.fabriccompatibilitylayers.modremappingapi.api.v2.CacheHandler;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
 import org.spongepowered.asm.mixin.Mixins;
@@ -12,6 +15,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
 
 /**
  * Discovers litemod jars produced by Mod Remapping API and hooks them into Fabric.
@@ -33,8 +37,7 @@ public final class LiteModCacheScanner {
 	}
 
 	public static List<FabricLoadableModFile> scanContainers() {
-		List<FabricLoadableModFile> containers = new ArrayList<FabricLoadableModFile>();
-		Set<String> identifiers = new LinkedHashSet<String>();
+		Map<String, FabricLoadableModFile> containers = new LinkedHashMap<String, FabricLoadableModFile>();
 		for (Path directory : getCacheDirectories()) {
 			if (!Files.isDirectory(directory)) {
 				continue;
@@ -60,17 +63,30 @@ public final class LiteModCacheScanner {
 						continue;
 					}
 					String identifier = LiteModMetadata.getIdentifier(metadata, file);
-					if (!identifiers.add(identifier)) {
+					FabricLoadableModFile candidate = new FabricLoadableModFile(file, metadataJson);
+					FabricLoadableModFile existing = containers.get(identifier);
+					if (existing == null) {
+						containers.put(identifier, candidate);
+					} else if (isNewer(candidate, existing)) {
+						Log.warning("Duplicate litemod identifier '%s': using newer %s instead of %s",
+							identifier, file, existing.toFile());
+						containers.put(identifier, candidate);
+					} else {
 						Log.warning("Duplicate litemod identifier '%s' in %s, ignoring", identifier, file);
-						continue;
 					}
-					containers.add(new FabricLoadableModFile(file, metadataJson));
 				}
 			} catch (Exception ex) {
 				Log.warning(ex, "Unable to scan remapped litemod directory %s", directory);
 			}
 		}
-		return containers;
+		return new ArrayList<FabricLoadableModFile>(containers.values());
+	}
+
+	private static boolean isNewer(FabricLoadableModFile candidate, FabricLoadableModFile existing) {
+		if (candidate.getRevision() != existing.getRevision()) {
+			return candidate.getRevision() > existing.getRevision();
+		}
+		return candidate.toFile().lastModified() > existing.toFile().lastModified();
 	}
 
 	public static void addToClassPath(Path path) {
@@ -114,15 +130,105 @@ public final class LiteModCacheScanner {
 		}
 	}
 
-	public static List<FabricLoadableModFile> prepare() {
+	public static List<FabricLoadableModFile> prepare(File gameDir) {
 		List<FabricLoadableModFile> containers = scanContainers();
-		LegacyMixinPatcher.patch(containers);
-		for (FabricLoadableModFile container : containers) {
+		List<FabricLoadableModFile> injectionContainers = selectInjectionContainers(containers, gameDir);
+
+		LegacyMixinPatcher.patch(injectionContainers);
+		for (FabricLoadableModFile container : injectionContainers) {
 			addToClassPath(container.toFile().toPath());
 		}
-		registerMixins(containers);
+		registerMixins(injectionContainers);
 		PacketEventTransformer.initialize();
-		LiteLoaderTransformerRegistry.loadTransformers(containers);
-		return containers;
+		LiteLoaderTransformerRegistry.loadTransformers(injectionContainers);
+		return injectionContainers;
+	}
+
+	/**
+	 * Mirrors FabricModEnumerator's enablement/dependency checks before any Mixin
+	 * config or class transformer is installed. Without this, a disabled litemod
+	 * would still contribute mixins and transformers at preLaunch.
+	 */
+	private static List<FabricLoadableModFile> selectInjectionContainers(List<FabricLoadableModFile> containers, File gameDir) {
+		File configBase = new File(gameDir, "liteconfig");
+		EnabledModsList enabledMods = EnabledModsList.createFrom(new File(configBase, "liteloader.profiles.json"));
+		String currentVersion = LiteLoaderVersion.CURRENT.getMinecraftVersion();
+		int loaderRevision = LiteLoaderVersion.CURRENT.getLoaderRevision();
+
+		Map<String, FabricLoadableModFile> validContainers = new LinkedHashMap<String, FabricLoadableModFile>();
+		for (FabricLoadableModFile container : containers) {
+			if (!container.hasValidMetaData()) {
+				continue;
+			}
+			String version = container.getTargetVersion();
+			if (!"*".equals(version) && !LiteLoaderVersion.CURRENT.isVersionSupported(version)
+				&& !currentVersion.equals(version)) {
+				continue;
+			}
+			validContainers.put(container.getIdentifier(), container);
+		}
+
+		Set<String> eligibleIds = new LinkedHashSet<String>();
+		Set<String> apiOkIds = new HashSet<String>();
+		for (Map.Entry<String, FabricLoadableModFile> entry : validContainers.entrySet()) {
+			FabricLoadableModFile container = entry.getValue();
+			if (!checkRequiredAPIs(container, loaderRevision)) {
+				continue;
+			}
+			apiOkIds.add(entry.getKey());
+			if (enabledMods.isEnabled(FabricEnvironment.PROFILE, entry.getKey())) {
+				eligibleIds.add(entry.getKey());
+			}
+		}
+
+		boolean changed = true;
+		while (changed) {
+			changed = false;
+			for (String id : new ArrayList<String>(eligibleIds)) {
+				FabricLoadableModFile container = validContainers.get(id);
+				boolean satisfied = true;
+				for (String dependency : container.getDependencies()) {
+					String depId = dependency.toLowerCase(Locale.ENGLISH).trim();
+					if (!apiOkIds.contains(depId) || !eligibleIds.contains(depId)) {
+						satisfied = false;
+						break;
+					}
+				}
+				if (!satisfied) {
+					eligibleIds.remove(id);
+					changed = true;
+				}
+			}
+		}
+
+		List<FabricLoadableModFile> selected = new ArrayList<FabricLoadableModFile>();
+		for (FabricLoadableModFile container : containers) {
+			if (eligibleIds.contains(container.getIdentifier())) {
+				selected.add(container);
+			}
+		}
+		return selected;
+	}
+
+	private static boolean checkRequiredAPIs(FabricLoadableModFile container, int loaderRevision) {
+		for (String identifier : container.getRequiredAPIs()) {
+			if (identifier == null) {
+				return false;
+			}
+			int minRevision = 0;
+			String apiId = identifier;
+			if (identifier.contains("@")) {
+				Matcher matcher = APIProvider.idAndRevisionPattern.matcher(identifier);
+				if (!matcher.matches()) {
+					return false;
+				}
+				apiId = matcher.group(1);
+				minRevision = Integer.parseInt(matcher.group(2));
+			}
+			if (!"liteloader".equals(apiId) || loaderRevision < minRevision) {
+				return false;
+			}
+		}
+		return true;
 	}
 }

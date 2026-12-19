@@ -11,7 +11,9 @@ import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.tree.*;
 
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Map;
+import java.util.Set;
 
 /**
  * Injects LiteLoader's packet event dispatch into packet processPacket bridges.
@@ -57,15 +59,16 @@ public final class PacketEventTransformer {
 				}
 
 				Map<String, PacketNode> mapped = new HashMap<String, PacketNode>();
+				Set<String> eventNames = new HashSet<String>();
 				for (Packets packet : Packets.packets) {
 					if (packet == null || packet.obf == null) {
 						continue;
 					}
 					String runtimeName = RuntimeNames.fromOfficial(packet.obf);
-					if (runtimeName == null) {
+					if (runtimeName == null || runtimeName.isEmpty()) {
 						continue;
 					}
-					mapped.put(runtimeName, new PacketNode("on" + packet.getShortName(), packet.getIndex()));
+					mapped.put(runtimeName, new PacketNode(getPacketEventName(packet, eventNames), packet.getIndex()));
 				}
 
 				processPacketName = bridge.getName();
@@ -139,6 +142,21 @@ public final class PacketEventTransformer {
 			Log.severe(th, "Unable to inject packet event hooks into %s", internalName);
 			return null;
 		}
+	}
+
+	private static String getPacketEventName(Packets packet, Set<String> usedNames) {
+		String baseName = "on" + packet.getShortName();
+		if (usedNames.add(baseName)) {
+			return baseName;
+		}
+		// Mirror LiteLoader's PacketEvent naming for server/client packets sharing a short name.
+		for (int ordinal = 1; ordinal < 33; ordinal++) {
+			String offsetName = baseName + "#" + ordinal;
+			if (usedNames.add(offsetName)) {
+				return offsetName;
+			}
+		}
+		throw new IllegalArgumentException("Too many packet events with the same name: " + baseName);
 	}
 
 	private static final class PacketNode {

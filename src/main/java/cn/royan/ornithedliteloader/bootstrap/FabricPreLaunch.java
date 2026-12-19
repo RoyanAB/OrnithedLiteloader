@@ -20,7 +20,7 @@ public class FabricPreLaunch implements PreLaunchEntrypoint {
 		Log.info("OrnithedLiteLoader preLaunch (runtime namespace: %s, development: %s)",
 			namespace, loader.isDevelopmentEnvironment());
 
-		List<FabricLoadableModFile> containers = LiteModCacheScanner.prepare();
+		List<FabricLoadableModFile> containers = LiteModCacheScanner.prepare(loader.getGameDir().toFile());
 		Log.info("OrnithedLiteLoader preLaunch: %d litemod(s), %d class transformer(s) ready",
 			containers.size(), LiteLoaderTransformerRegistry.getTransformerCount());
 	}

@@ -27,6 +27,7 @@ import com.mumfrey.liteloader.permissions.PermissionsManagerServer;
 import com.mumfrey.liteloader.util.Input;
 import com.mumfrey.liteloader.util.log.LiteLoaderLogger;
 import com.mumfrey.liteloader.util.log.LiteLoaderLogger.Verbosity;
+import net.fabricmc.loader.api.FabricLoader;
 import net.minecraft.crash.CrashReport;
 import net.minecraft.crash.CrashReportCategory;
 import net.minecraft.launchwrapper.LaunchClassLoader;
@@ -467,7 +468,8 @@ public final class LiteLoader {
 	 * Get whether the current environment is MCP
 	 */
 	public static boolean isDevelopmentEnvironment() {
-		return "true".equals(System.getProperty("mcpenv"));
+		//port: Fabric development environments do not set mcpenv
+		return "true".equals(System.getProperty("mcpenv")) || FabricLoader.getInstance().isDevelopmentEnvironment();
 	}
 
 	/**

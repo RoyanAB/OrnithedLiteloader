@@ -52,7 +52,7 @@ public final class FabricBootstrap {
 				if (api instanceof LiteLoaderCoreAPI) {
 					((LiteLoaderCoreAPI) api).getObjectFactory().preBeginGame();
 				}
-				LoadingProgress.setEnabled(properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_LOADING_BAR, true));
+				LoadingProgress.setEnabled(properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_LOADING_BAR, false));
 			} catch (Throwable th) {
 				Log.warning(th, "Error during LiteLoader preBeginGame");
 			}

@@ -36,10 +36,10 @@ public class LiteLoaderCoreAPIClient extends LiteLoaderCoreAPI {
 
 	private static final String[] requiredDownstreamTransformers = new String[0];
 
+	//port: Realms optional mixin config was removed
 	private static final String[] clientMixinConfigs = new String[]{
 		"mixins.liteloader.client.json",
 		"mixins.liteloader.client.preinit.json",
-		"mixins.liteloader.client.optional.json",
 	};
 
 	private ObjectFactory<Minecraft, IntegratedServer> objectFactory;

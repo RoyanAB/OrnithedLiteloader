@@ -620,10 +620,9 @@ public class HandlerList<T> extends LinkedList<T> implements FastIterableDeque<T
 		protected Class<?> findClass(String name) throws ClassNotFoundException {
 			try {
 				// Read the basic class template
-				//port: read bytes from the Fabric classloader; no LaunchWrapper transformers
-				//byte[] bytes = ByteCodeUtilities.applyTransformers(this.getTemplate().name,
-				//        Launch.classLoader.getClassBytes(this.getTemplate().name));
-				byte[] bytes = HandlerListClassLoader.getClassBytes(this.getTemplate().name);
+				//port: read bytes from the Fabric classloader instead of LaunchWrapper
+				byte[] bytes = ByteCodeUtilities.applyTransformers(this.getTemplate().name,
+						HandlerListClassLoader.getClassBytes(this.getTemplate().name));
 				ClassReader classReader = new ClassReader(bytes);
 				ClassNode classNode = new ClassNode();
 				classReader.accept(classNode, ClassReader.EXPAND_FRAMES);
@@ -979,14 +978,8 @@ public class HandlerList<T> extends LinkedList<T> implements FastIterableDeque<T
 		}
 
 		private static byte[] getInterfaceBytes(String name) throws IOException {
-			//port: Fabric has no LaunchWrapper transformer list
-			//byte[] bytes = Launch.classLoader.getClassBytes(name);
-			//for (final IClassTransformer transformer : Launch.classLoader.getTransformers())
-			//{
-			//    bytes = transformer.transform(name, name, bytes);
-			//}
-			//return bytes;
-			return HandlerListClassLoader.getClassBytes(name);
+			//port: read bytes from the Fabric classloader instead of LaunchWrapper
+			return ByteCodeUtilities.applyTransformers(name, HandlerListClassLoader.getClassBytes(name));
 		}
 	}
 }

@@ -22,8 +22,11 @@ public class LiteLoaderTransformerRegistry implements RawClassTransformer {
 		if (loaded) {
 			return;
 		}
-		loading = true;
 		synchronized (TRANSFORM_LOCK) {
+			if (loaded) {
+				return;
+			}
+			loading = true;
 			try {
 				for (FabricLoadableModFile container : containers) {
 					for (String className : container.getClassTransformerClassNames()) {

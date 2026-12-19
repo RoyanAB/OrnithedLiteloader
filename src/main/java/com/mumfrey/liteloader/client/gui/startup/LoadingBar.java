@@ -61,7 +61,8 @@ public class LoadingBar extends LoadingProgress {
 
 	private Framebuffer fbo;
 
-	private boolean enabled = true;
+	//port: loading bar is disabled by default on Fabric
+	private boolean enabled = false;
 	private boolean errored;
 
 	private boolean calculatedColour = false;
