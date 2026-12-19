@@ -30,7 +30,8 @@ import com.google.common.primitives.Ints;
 import com.mumfrey.liteloader.core.api.LoadableModFile;
 import com.mumfrey.liteloader.launch.ClassPathUtilities;
 import com.mumfrey.liteloader.launch.InjectionStrategy;
-import com.mumfrey.liteloader.launch.LiteLoaderTweaker;
+//port: LiteLoaderTweaker is disabled on Fabric
+//import com.mumfrey.liteloader.launch.LiteLoaderTweaker;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
 import com.mumfrey.liteloader.util.log.LiteLoaderLogger;
 
@@ -415,7 +416,8 @@ public class LoadableFile extends File implements TweakContainer<File>
 
             if (injectIntoParent)
             {
-                LiteLoaderTweaker.addURLToParentClassLoader(this.getURL());
+                //port: LiteLoaderTweaker is disabled on Fabric
+                //LiteLoaderTweaker.addURLToParentClassLoader(this.getURL());
             }
 
             return true;

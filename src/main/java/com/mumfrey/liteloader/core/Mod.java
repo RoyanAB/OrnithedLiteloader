@@ -54,7 +54,9 @@ public class Mod extends ModInfo<LoadableMod<?>>
      */
     public Mod(LoadableMod<?> container, Class<? extends LiteMod> modClass)
     {
-        this(container, modClass, container != null ? container.getIdentifier() : LiteLoaderEnumerator.getModClassName(modClass));
+        //port: LiteLoaderEnumerator is disabled on Fabric
+        //this(container, modClass, container != null ? container.getIdentifier() : LiteLoaderEnumerator.getModClassName(modClass));
+        this(container, modClass, container != null ? container.getIdentifier() : modClass.getSimpleName());
     }
 
     /**

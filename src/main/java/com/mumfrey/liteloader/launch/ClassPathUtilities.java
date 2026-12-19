@@ -117,7 +117,9 @@ public abstract class ClassPathUtilities
         }
         else if (strategy.getPosition() == InjectionPosition.Base)
         {
-            ClassPathUtilities.injectIntoClassPath(classLoader, url, LiteLoaderTweaker.getJarUrl());
+            //port: LiteLoaderTweaker is disabled on Fabric
+            //ClassPathUtilities.injectIntoClassPath(classLoader, url, LiteLoaderTweaker.getJarUrl());
+            ClassPathUtilities.injectIntoClassPath(classLoader, url, (URL)null);
         }
         else if (strategy.getPosition() == InjectionPosition.Above)
         {

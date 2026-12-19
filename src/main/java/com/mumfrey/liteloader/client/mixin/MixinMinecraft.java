@@ -21,7 +21,8 @@ import com.mumfrey.liteloader.client.LiteLoaderEventBrokerClient;
 import com.mumfrey.liteloader.client.ducks.IFramebuffer;
 import com.mumfrey.liteloader.client.gui.startup.LoadingBar;
 import com.mumfrey.liteloader.client.overlays.IMinecraft;
-import com.mumfrey.liteloader.launch.LiteLoaderTweaker;
+//port: LiteLoaderTweaker is disabled on Fabric
+//import com.mumfrey.liteloader.launch.LiteLoaderTweaker;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.OpenGlHelper;

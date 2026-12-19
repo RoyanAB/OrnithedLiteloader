@@ -103,7 +103,9 @@ public class EventInfo<S> implements Cancellable
      */
     protected static String getEventInfoClassName(Type returnType)
     {
-        return returnType.equals(Type.VOID_TYPE) ? EventInfo.class.getName() : ReturnEventInfo.class.getName();
+        //port: ReturnEventInfo belongs to the disabled legacy event transformer system
+        //return returnType.equals(Type.VOID_TYPE) ? EventInfo.class.getName() : ReturnEventInfo.class.getName();
+        return EventInfo.class.getName();
     }
 
     public static String getConstructorDescriptor(Type returnType)

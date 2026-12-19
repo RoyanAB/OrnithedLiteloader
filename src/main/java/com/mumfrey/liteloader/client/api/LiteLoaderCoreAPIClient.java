@@ -20,7 +20,8 @@ import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI;
 import com.mumfrey.liteloader.interfaces.ObjectFactory;
 import com.mumfrey.liteloader.messaging.MessageBus;
-import com.mumfrey.liteloader.transformers.event.json.ModEvents;
+//port: legacy ModEvents transformer injection is disabled on Fabric
+//import com.mumfrey.liteloader.transformers.event.json.ModEvents;
 
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.integrated.IntegratedServer;
@@ -131,10 +132,12 @@ public class LiteLoaderCoreAPIClient extends LiteLoaderCoreAPI
     @Override
     public List<Observer> getPreInitObservers()
     {
-        return ImmutableList.<Observer>of
-        (
-            new ModEvents()
-        );
+        //port: ModEvents uses the legacy LaunchWrapper event transformer system, disabled on Fabric
+        //return ImmutableList.<Observer>of
+        //(
+        //    new ModEvents()
+        //);
+        return ImmutableList.<Observer>of();
     }
 
     /* (non-Javadoc)

@@ -1,12 +1,15 @@
-/*
- * This file is part of LiteLoader.
- * Copyright (C) 2012-16 Adam Mummery-Smith
- * All Rights Reserved.
- */
-package com.mumfrey.liteloader.transformers.event.json;
+// port: disabled on Fabric - legacy LaunchWrapper event/overlay transformer system
+// (kept as a file for reference; not compiled on Fabric)
 
-public enum JsonInjectionShiftType
-{
-    BEFORE,
-    AFTER
-}
+///*
+// * This file is part of LiteLoader.
+// * Copyright (C) 2012-16 Adam Mummery-Smith
+// * All Rights Reserved.
+// */
+//package com.mumfrey.liteloader.transformers.event.json;
+//
+//public enum JsonInjectionShiftType
+//{
+//    BEFORE,
+//    AFTER
+//}

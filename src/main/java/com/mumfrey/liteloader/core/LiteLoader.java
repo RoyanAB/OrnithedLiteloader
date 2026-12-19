@@ -31,9 +31,11 @@ import com.mumfrey.liteloader.api.manager.APIProvider;
 import com.mumfrey.liteloader.common.GameEngine;
 import com.mumfrey.liteloader.common.LoadingProgress;
 import com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI;
-import com.mumfrey.liteloader.core.event.EventProxy;
+//port: legacy event transformer classes are disabled on Fabric
+//import com.mumfrey.liteloader.core.event.EventProxy;
 import com.mumfrey.liteloader.core.event.HandlerList;
-import com.mumfrey.liteloader.crashreport.CrashSectionLaunchWrapper;
+//port: LaunchWrapper crash section is disabled on Fabric
+//import com.mumfrey.liteloader.crashreport.CrashSectionLaunchWrapper;
 import com.mumfrey.liteloader.crashreport.CrashSectionLiteLoaderBrand;
 import com.mumfrey.liteloader.crashreport.CrashSectionLiteLoaderMods;
 import com.mumfrey.liteloader.interfaces.FastIterableDeque;
@@ -50,7 +52,8 @@ import com.mumfrey.liteloader.modconfig.ConfigManager;
 import com.mumfrey.liteloader.modconfig.Exposable;
 import com.mumfrey.liteloader.permissions.PermissionsManagerClient;
 import com.mumfrey.liteloader.permissions.PermissionsManagerServer;
-import com.mumfrey.liteloader.transformers.event.EventTransformer;
+//port: legacy event transformer classes are disabled on Fabric
+//import com.mumfrey.liteloader.transformers.event.EventTransformer;
 import com.mumfrey.liteloader.util.Input;
 import com.mumfrey.liteloader.util.log.LiteLoaderLogger;
 import com.mumfrey.liteloader.util.log.LiteLoaderLogger.Verbosity;
@@ -550,7 +553,8 @@ public final class LiteLoader
     {
         if (LiteLoaderLogger.DEBUG)
         {
-            EventTransformer.dumpInjectionState();
+            //port: legacy event transformer system is disabled on Fabric
+            //EventTransformer.dumpInjectionState();
             MixinEnvironment.getCurrentEnvironment().audit();
             LiteLoaderLogger.info("Debug info dumped to console");
         }
@@ -901,7 +905,8 @@ public final class LiteLoader
      */
     void onStartupComplete()
     {
-        LiteLoaderBootstrap.onStartupComplete();
+        //port: LiteLoaderBootstrap is disabled on Fabric
+        //LiteLoaderBootstrap.onStartupComplete();
         
         this.coreProviders.all().onStartupComplete();
 
@@ -1027,7 +1032,8 @@ public final class LiteLoader
     {
         if (objCrashReport instanceof CrashReport)
         {
-            EventProxy.populateCrashReport((CrashReport)objCrashReport);
+            //port: legacy event transformer crash section is disabled on Fabric
+            //EventProxy.populateCrashReport((CrashReport)objCrashReport);
             LiteLoader.populateCrashReport((CrashReport)objCrashReport);
         }
     }
@@ -1037,7 +1043,8 @@ public final class LiteLoader
         CrashReportCategory category = crashReport.getCategory(); // crashReport.makeCategoryDepth("Mod System Details", 1);
         category.addCrashSection("LiteLoader Brand", new CrashSectionLiteLoaderBrand(crashReport));
         category.addCrashSection("LiteLoader Mods", new CrashSectionLiteLoaderMods(crashReport));
-        category.addCrashSection("LaunchWrapper", new CrashSectionLaunchWrapper(crashReport));
+        //port: LaunchWrapper crash section is disabled on Fabric
+        //category.addCrashSection("LaunchWrapper", new CrashSectionLaunchWrapper(crashReport));
     }
 
     static final void createInstance(LoaderEnvironment environment, LoaderProperties properties, LaunchClassLoader classLoader)

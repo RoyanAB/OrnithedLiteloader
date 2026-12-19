@@ -26,7 +26,6 @@ import com.mumfrey.liteloader.interfaces.LoadableMod;
 import com.mumfrey.liteloader.interfaces.LoaderEnumerator;
 import com.mumfrey.liteloader.interfaces.MixinContainer;
 import com.mumfrey.liteloader.interfaces.TweakContainer;
-import com.mumfrey.liteloader.launch.ClassTransformerManager;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
 import com.mumfrey.liteloader.launch.LoaderProperties;
 import com.mumfrey.liteloader.modconfig.ConfigManager;
@@ -707,51 +706,53 @@ public class LiteLoaderMods
 
     void onStartupComplete()
     {
-        this.validateModTransformers();
+        //port: Fabric runs litemod class transformers through SPASM/LiteLoaderTransformerRegistry
+        //this.validateModTransformers();
     }
 
     /**
      * Check that all specified mod transformers were injected successfully, tag
      * mods with failed transformers as critically errored.
      */
-    private void validateModTransformers()
-    {
-        ClassTransformerManager transformerManager = this.environment.getTransformerManager();
-        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
-        if (transformerManager == null)
-        {
-            return;
-        }
-        Set<String> injectedTransformers = transformerManager.getInjectedTransformers();
-
-        for (Mod mod : this.loadedMods)
-        {
-            if (!mod.hasClassTransformers())
-            {
-                continue;
-            }
-            
-            List<String> modTransformers = ((TweakContainer<?>)mod.getContainer()).getClassTransformerClassNames();
-            for (String modTransformer : modTransformers)
-            {
-                if (!injectedTransformers.contains(modTransformer))
-                {
-                    List<Throwable> throwables = transformerManager.getTransformerStartupErrors(modTransformer);
-                    if (throwables != null)
-                    {
-                        for (Throwable th : throwables)
-                        {
-                            this.registerModStartupError(mod, th, true);
-                        }
-                    }
-                    else
-                    {
-                        this.registerModStartupError(mod, new RuntimeException("Missing class transformer " + modTransformer), true);
-                    }
-                }
-            }
-        }
-    }
+    //port: Fabric runs litemod class transformers through SPASM/LiteLoaderTransformerRegistry
+//    private void validateModTransformers()
+//    {
+//        ClassTransformerManager transformerManager = this.environment.getTransformerManager();
+//        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
+//        if (transformerManager == null)
+//        {
+//            return;
+//        }
+//        Set<String> injectedTransformers = transformerManager.getInjectedTransformers();
+//
+//        for (Mod mod : this.loadedMods)
+//        {
+//            if (!mod.hasClassTransformers())
+//            {
+//                continue;
+//            }
+//            
+//            List<String> modTransformers = ((TweakContainer<?>)mod.getContainer()).getClassTransformerClassNames();
+//            for (String modTransformer : modTransformers)
+//            {
+//                if (!injectedTransformers.contains(modTransformer))
+//                {
+//                    List<Throwable> throwables = transformerManager.getTransformerStartupErrors(modTransformer);
+//                    if (throwables != null)
+//                    {
+//                        for (Throwable th : throwables)
+//                        {
+//                            this.registerModStartupError(mod, th, true);
+//                        }
+//                    }
+//                    else
+//                    {
+//                        this.registerModStartupError(mod, new RuntimeException("Missing class transformer " + modTransformer), true);
+//                    }
+//                }
+//            }
+//        }
+//    }
 
     /**
      * @param instance
@@ -770,33 +771,37 @@ public class LiteLoaderMods
     {
         // This is a critical error if a mod has already injected a transformer, since it may have injected
         // callbacks which it is not in a position to handle!
-        boolean critical = this.hasModInjectedTransformers(mod);
+        //port: Fabric runs litemod class transformers through SPASM/LiteLoaderTransformerRegistry
+        //boolean critical = this.hasModInjectedTransformers(mod);
+        boolean critical = false;
 
         this.registerModStartupError(mod, th, critical);
     }
 
-    private boolean hasModInjectedTransformers(ModInfo<?> mod)
-    {
-        if (!mod.hasClassTransformers()) return false;
+    //port: Fabric runs litemod class transformers through SPASM/LiteLoaderTransformerRegistry
+//    private boolean hasModInjectedTransformers(ModInfo<?> mod)
+//    {
+//        if (!mod.hasClassTransformers()) return false;
+//
+//        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
+//        if (this.environment.getTransformerManager() == null)
+//        {
+//            return false;
+//        }
+//        Set<String> injectedTransformers = this.environment.getTransformerManager().getInjectedTransformers();
+//        List<String> modTransformers = ((TweakContainer<?>)mod.getContainer()).getClassTransformerClassNames();
+//
+//        for (String modTransformer : modTransformers)
+//        {
+//            if (injectedTransformers.contains(modTransformer))
+//            {
+//                return true;
+//            }
+//        }
+//
+//        return false;
+//    }
 
-        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
-        if (this.environment.getTransformerManager() == null)
-        {
-            return false;
-        }
-        Set<String> injectedTransformers = this.environment.getTransformerManager().getInjectedTransformers();
-        List<String> modTransformers = ((TweakContainer<?>)mod.getContainer()).getClassTransformerClassNames();
-
-        for (String modTransformer : modTransformers)
-        {
-            if (injectedTransformers.contains(modTransformer))
-            {
-                return true;
-            }
-        }
-
-        return false;
-    }
 
     private void registerModStartupError(ModInfo<?> mod, Throwable th, boolean critical)
     {
