@@ -9,10 +9,7 @@ import org.lwjgl.input.Keyboard;
 
 import com.mumfrey.liteloader.client.gui.GuiLiteLoaderPanel;
 import com.mumfrey.liteloader.common.GameEngine;
-import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.core.LiteLoaderMods;
-import com.mumfrey.liteloader.core.LiteLoaderUpdateSite;
-import com.mumfrey.liteloader.core.LiteLoaderVersion;
 import com.mumfrey.liteloader.interfaces.PanelManager;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
 import com.mumfrey.liteloader.launch.LoaderProperties;
@@ -24,7 +21,6 @@ import net.minecraft.client.gui.GuiIngameMenu;
 import net.minecraft.client.gui.GuiMainMenu;
 import net.minecraft.client.gui.GuiOptions;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.client.resources.I18n;
 
 /**
  * Observer which handles the display of the mod panel
@@ -33,13 +29,6 @@ import net.minecraft.client.resources.I18n;
  */
 public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
 {
-    /**
-     * Number of launches required before an update check is forced when the
-     * "force update check" option is enabled. For snapshot versions this is
-     * ignored and an update check is always performed.
-     */
-    private static final int UPDATE_CHECK_INTERVAL = 10;
-
     private final LoaderEnvironment environment;
 
     /**
@@ -71,8 +60,6 @@ public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
      */
     private boolean hideModInfoScreenTab = false;
 
-    private boolean checkForUpdate = false;
-
     private String notification;
 
     /**
@@ -94,32 +81,6 @@ public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
 
         this.displayModInfoScreenTab = this.properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_MOD_INFO_SCREEN, true);
         this.tabAlwaysExpanded = this.properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_NO_HIDE_TAB, false);
-
-        if (this.shouldCheckForUpdates())
-        {
-            int updateCheckInterval = this.properties.getIntegerProperty(LoaderProperties.OPTION_UPDATE_CHECK_INTR) + 1;
-            LiteLoaderLogger.debug("Regular update check enabled, updateCheckInterval = %d", updateCheckInterval);
-
-            if (LiteLoader.isSnapshot() || updateCheckInterval > LiteLoaderPanelManager.UPDATE_CHECK_INTERVAL)
-            {
-                LiteLoaderLogger.debug("Checking for updates...");
-                this.checkForUpdate = true;
-                updateCheckInterval = 0;
-            }
-
-            this.properties.setIntegerProperty(LoaderProperties.OPTION_UPDATE_CHECK_INTR, updateCheckInterval);
-            this.properties.writeProperties();
-        }
-    }
-
-    private boolean shouldCheckForUpdates()
-    {
-        if (LiteLoader.isSnapshot() && this.properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_CHECK_SNAPSHOTS, true))
-        {
-            return true;
-        }
-        
-        return this.properties.getAndStoreBooleanProperty(LoaderProperties.OPTION_FORCE_UPDATE, false);
     }
 
     @Override
@@ -132,10 +93,6 @@ public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
     @Override
     public void onStartupComplete()
     {
-        if (this.checkForUpdate)
-        {
-            LiteLoaderVersion.getUpdateSite().beginUpdateCheck();
-        }
     }
 
     /* (non-Javadoc)
@@ -148,21 +105,6 @@ public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
         if (clock && this.panelHost != null && this.minecraft.currentScreen != this.panelHost)
         {
             this.panelHost.updateScreen();
-        }
-
-        if (clock && this.checkForUpdate)
-        {
-            LiteLoaderUpdateSite updateSite = LiteLoaderVersion.getUpdateSite();
-            if (!updateSite.isCheckInProgress() && updateSite.isCheckComplete())
-            {
-                LiteLoaderLogger.debug("Scheduled update check completed, success=%s", updateSite.isCheckSucceess());
-                this.checkForUpdate = false;
-                if (updateSite.isCheckSucceess() && updateSite.isUpdateAvailable())
-                {
-                    this.setNotification(I18n.format("gui.notifications." + (LiteLoader.isSnapshot() ? "newsnapshotavailable" : "updateavailable"), 
-                        updateSite.getAvailableVersion(), updateSite.getAvailableVersionDate()));
-                }
-            }
         }
     }
 
@@ -256,32 +198,6 @@ public class LiteLoaderPanelManager implements PanelManager<GuiScreen>
     public boolean isTabAlwaysExpanded()
     {
         return this.tabAlwaysExpanded;
-    }
-
-    @Override
-    public void setForceUpdateEnabled(boolean forceUpdate)
-    {
-        this.properties.setBooleanProperty(LoaderProperties.OPTION_FORCE_UPDATE, forceUpdate);
-        this.properties.writeProperties();
-    }
-
-    @Override
-    public boolean isForceUpdateEnabled()
-    {
-        return this.properties.getBooleanProperty(LoaderProperties.OPTION_FORCE_UPDATE);
-    }
-    
-    @Override
-    public void setCheckForSnapshotsEnabled(boolean checkForSnapshots)
-    {
-        this.properties.setBooleanProperty(LoaderProperties.OPTION_CHECK_SNAPSHOTS, checkForSnapshots);
-        this.properties.writeProperties();
-    }
-    
-    @Override
-    public boolean isCheckForSnapshotsEnabled()
-    {
-        return this.properties.getBooleanProperty(LoaderProperties.OPTION_CHECK_SNAPSHOTS);
     }
 
     /**

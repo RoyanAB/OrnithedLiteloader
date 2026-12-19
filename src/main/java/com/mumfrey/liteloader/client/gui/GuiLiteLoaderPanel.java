@@ -21,7 +21,6 @@ import com.mumfrey.liteloader.api.ModInfoDecorator;
 import com.mumfrey.liteloader.client.api.LiteLoaderBrandingProvider;
 import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.core.LiteLoaderMods;
-import com.mumfrey.liteloader.core.LiteLoaderVersion;
 import com.mumfrey.liteloader.core.ModInfo;
 import com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
@@ -85,8 +84,6 @@ public class GuiLiteLoaderPanel extends GuiScreen
 
     @SuppressWarnings("unused")
     private final LoaderEnvironment environment;
-
-    private final LoaderProperties properties;
 
     /**
      * Tick number (update counter) used for tweening
@@ -161,8 +158,6 @@ public class GuiLiteLoaderPanel extends GuiScreen
         this.showTab         = showTab;
 
         this.environment     = environment;
-        this.properties      = properties;
-
         this.toggleable      = true;
 
         this.versionText = I18n.format("gui.about.versiontext", LiteLoader.getVersion());
@@ -294,12 +289,6 @@ public class GuiLiteLoaderPanel extends GuiScreen
 
         this.buttonList.add(new GuiHoverLabel(2, LEFT_EDGE + MARGIN, this.height - PANEL_BOTTOM + 9, this.fontRenderer,
                 I18n.format("gui.about.taboptions"), this.brandColour));
-
-        if (LiteLoaderVersion.getUpdateSite().canCheckForUpdate() && this.mc.world == null && !this.isSnapshot)
-        {
-            this.buttonList.add(new GuiHoverLabel(3, LEFT_EDGE + MARGIN + 38 + this.fontRenderer.getStringWidth(this.versionText) + 6, 50,
-                    this.fontRenderer, I18n.format("gui.about.checkupdates"), this.brandColour));
-        }
 
         Keyboard.enableRepeatEvents(true);
     }
@@ -560,11 +549,6 @@ public class GuiLiteLoaderPanel extends GuiScreen
         if (button.id == 2)
         {
             this.setCurrentPanel(this.settingsPanel);
-        }
-
-        if (button.id == 3)
-        {
-            this.setCurrentPanel(new GuiPanelUpdateCheck(this, this.mc, LiteLoaderVersion.getUpdateSite(), "LiteLoader", this.properties));
         }
     }
 

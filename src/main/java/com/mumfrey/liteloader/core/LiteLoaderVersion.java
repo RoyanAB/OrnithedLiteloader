@@ -60,9 +60,6 @@ public enum LiteLoaderVersion
      */
     public static final LiteLoaderVersion CURRENT = LiteLoaderVersion.MC_1_12_2_R0;
 
-    private static final LiteLoaderUpdateSite updateSite = new LiteLoaderUpdateSite(LiteLoaderVersion.CURRENT.getMinecraftVersion(),
-                                                                                    LiteLoaderVersion.CURRENT.getReleaseTimestamp());
-
     private final int revision;
 
     private final long timestamp;
@@ -146,10 +143,5 @@ public enum LiteLoaderVersion
     public String toString()
     {
         return this.loaderVersion;
-    }
-
-    public static LiteLoaderUpdateSite getUpdateSite()
-    {
-        return LiteLoaderVersion.updateSite;
     }
 }

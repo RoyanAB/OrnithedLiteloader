@@ -6,16 +6,12 @@ gui.about.modsloaded=已读取%d个模组
 gui.about.versiontext=版本%s
 gui.about.poweredbyversion=v%s§r，由LiteLoader v%s提供支持
 
-gui.about.checkupdates=§n检查更新
 
 gui.settings.showtab.label=显示LiteLoader侧边栏
 gui.settings.showtab.help1=如果禁用此选项，请用CTRL+SHIFT+TAB
 gui.settings.showtab.help2=打开LiteLoader侧边栏
 gui.settings.notabhide.label=保持LiteLoader侧边栏打开
 gui.settings.notabhide.help1=只在前面的选项选中时生效
-gui.settings.forceupdate.label=定时检查更新
-gui.settings.forceupdate.help1=这是§c实验§r特性，可能不会正常工作
-gui.settings.forceupdate.help2=同时它强制更新. 
 
 gui.about.taboptions=§nLiteLoader侧边栏选项
 
@@ -53,25 +49,9 @@ gui.mod.help.mixins=一个使用mixin的模组通过一种安全的途径来进�
 gui.settings.title=%s个设置
 gui.saveandclose=保存并关闭
 
-gui.updates.title=检查%s的更新
-gui.updates.status.idle=§7不在检查更新
-gui.updates.status.checking=连接更新网站中…… %s
-gui.updates.status.success=§a成功!
-gui.updates.status.failed=§c失败!
 
-gui.updates.available.title=§n可用更新信息
-gui.updates.available.nonewversion=§7已是最新版本
-gui.updates.available.newversion=§a版本过期
-gui.updates.available.version=版本: §a%s
-gui.updates.available.date=发布时间: §a%s
 
-gui.updates.forced=已强制更新，重启游戏生效
 
-gui.checknow=现在检查更新
-gui.installupdate=现在安装更新
-gui.downloadupdate=现在下载
-gui.forceupdate=强制更新
-gui.exitgame=退出游戏
 
 gui.log.button=LiteLoader日志
 gui.log.title=LiteLoader日志查看器
@@ -85,5 +65,3 @@ gui.log.closedialog=关闭
 gui.error.title=%s的启动错误
 
 gui.error.tooltip=检测到%d个启动错误(%d个严重错误)
-
-gui.notifications.updateavailable=LiteLoader有更新!

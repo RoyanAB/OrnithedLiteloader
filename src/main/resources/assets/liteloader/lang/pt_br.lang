@@ -6,7 +6,6 @@ gui.about.modsloaded=%d mod(s) carregados
 gui.about.versiontext=Versão %s
 gui.about.poweredbyversion=v%s§r powered by LiteLoader v%s
 
-gui.about.checkupdates=§nVerificar atualizações
 
 gui.settings.showtab.label=Mostrar aba do Painel do Liteloader
 gui.settings.showtab.help1=Se você desabilitar essa opção, use CTRL + SHIFT + TAB
@@ -41,21 +40,8 @@ gui.mod.usingapi=Utilizar API adicional
 gui.settings.title=%s Configurações
 gui.saveandclose=Salvar & Fechar
 
-gui.updates.title=Verificar se há atualizações para %s
-gui.updates.status.idle=§7Nenhuma verificação de atualização em andamento
-gui.updates.status.checking=Contacting update site... %s
-gui.updates.status.success=§asucesso!
-gui.updates.status.failed=§cfalhou!
 
-gui.updates.available.title=§nAtualização de informações disponível
-gui.updates.available.nonewversion=§7Nenhuma versão recente disponível
-gui.updates.available.newversion=§aNova versão disponível
-gui.updates.available.version=Versão: §a%s
-gui.updates.available.date=Data de lançamento: §a%s
 
-gui.checknow=Verificar agora
-gui.installupdate=Instalar agora
-gui.downloadupdate=Baixar agora
 
 gui.log.button=LiteLoader Log
 gui.log.title=Visualizador de Logs do LiteLoader

@@ -19,27 +19,20 @@ class GuiPanelSettings extends GuiPanel
 {
     private final GuiLiteLoaderPanel parentScreen;
     
-    private final boolean isSnapshot;
-
-    private GuiCheckbox chkShowTab, chkNoHide, chkForceUpdate, chkCheckForSnapshots;
+    private GuiCheckbox chkShowTab, chkNoHide;
 
     private boolean hide;
 
-    private String[] helpText = new String[5];
+    private String[] helpText = new String[3];
     
     GuiPanelSettings(GuiLiteLoaderPanel parentScreen, Minecraft minecraft)
     {
         super(minecraft);
 
         this.parentScreen = parentScreen;
-        this.isSnapshot = LiteLoader.isSnapshot();
-
-        String helpKey = this.isSnapshot ? "checkforsnapshots" : "forceupdate"; 
         this.helpText[0] = I18n.format("gui.settings.showtab.help1");
         this.helpText[1] = I18n.format("gui.settings.showtab.help2");
         this.helpText[2] = I18n.format("gui.settings.notabhide.help1");
-        this.helpText[3] = I18n.format("gui.settings." + helpKey + ".help1");
-        this.helpText[4] = I18n.format("gui.settings." + helpKey + ".help2");
     }
 
     @Override
@@ -64,11 +57,6 @@ class GuiPanelSettings extends GuiPanel
         this.controls.add(new GuiButton(-1, this.width - 99 - MARGIN, this.height - BOTTOM + 9, 100, 20, I18n.format("gui.done")));
         this.controls.add(this.chkShowTab = new GuiCheckbox(0, 34, 90, I18n.format("gui.settings.showtab.label")));
         this.controls.add(this.chkNoHide = new GuiCheckbox(1, 34, 128, I18n.format("gui.settings.notabhide.label")));
-        this.controls.add(this.chkForceUpdate = new GuiCheckbox(2, 34, 158, I18n.format("gui.settings.forceupdate.label")));
-        this.controls.add(this.chkCheckForSnapshots = new GuiCheckbox(2, 34, 158, I18n.format("gui.settings.checkforsnapshots.label")));
-        
-        this.chkForceUpdate.visible = !this.isSnapshot;
-        this.chkCheckForSnapshots.visible = this.isSnapshot;
 
         this.updateCheckBoxes();
     }
@@ -79,8 +67,6 @@ class GuiPanelSettings extends GuiPanel
 
         this.chkShowTab.checked = panelManager.isTabVisible();
         this.chkNoHide.checked = panelManager.isTabAlwaysExpanded();
-        this.chkForceUpdate.checked = panelManager.isForceUpdateEnabled();
-        this.chkCheckForSnapshots.checked = panelManager.isCheckForSnapshotsEnabled();
     }
 
     private void updateSettings()
@@ -89,8 +75,6 @@ class GuiPanelSettings extends GuiPanel
 
         panelManager.setTabVisible(this.chkShowTab.checked);
         panelManager.setTabAlwaysExpanded(this.chkNoHide.checked);
-        panelManager.setForceUpdateEnabled(this.chkForceUpdate.checked);
-        panelManager.setCheckForSnapshotsEnabled(this.chkCheckForSnapshots.checked);
     }
 
     @Override
@@ -104,8 +88,6 @@ class GuiPanelSettings extends GuiPanel
         fontRenderer.drawString(this.helpText[0], 50, 104, brandColour);
         fontRenderer.drawString(this.helpText[1], 50, 114, brandColour);
         fontRenderer.drawString(this.helpText[2], 50, 142, brandColour);
-        fontRenderer.drawString(this.helpText[3], 50, 172, brandColour);
-        fontRenderer.drawString(this.helpText[4], 50, 182, brandColour);
 
         super.draw(mouseX, mouseY, partialTicks);
     }

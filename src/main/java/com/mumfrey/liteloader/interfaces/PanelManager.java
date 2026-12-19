@@ -78,24 +78,4 @@ public interface PanelManager<TParentScreen> extends TickObserver, PostRenderObs
      * Set the current notification text
      */
     public abstract void setNotification(String notification);
-
-    /**
-     * Set whether "force update" is enabled
-     */
-    public abstract void setForceUpdateEnabled(boolean forceUpdate);
-
-    /**
-     * Get whether "force update" is enabled
-     */
-    public abstract boolean isForceUpdateEnabled();
-
-    /**
-     * Set whether "check for new snapshots" is enabled
-     */
-    public abstract void setCheckForSnapshotsEnabled(boolean checkForSnapshots);
-
-    /**
-     * Get whether "check for new snapshots" is enabled
-     */
-    public abstract boolean isCheckForSnapshotsEnabled();
 }
