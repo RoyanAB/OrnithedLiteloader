@@ -11,20 +11,79 @@ version = "${project.version}+mc${project.minecraft_version}"
 group = project.maven_group
 
 repositories {
-	// Add repositories to retrieve artifacts from in here.
-	// You should only use this when depending on other mods because
-	// Loom adds the essential maven repositories to download Minecraft and libraries from automatically.
-	// See https://docs.gradle.org/current/userguide/declaring_repositories.html
-	// for more information about repositories.
+	maven {
+		name = 'Modrinth'
+		url = 'https://api.modrinth.com/maven'
+		content {
+			includeGroup 'maven.modrinth'
+		}
+	}
+	maven {
+		name = 'Minecraft Libraries'
+		url = 'https://libraries.minecraft.net/'
+	}
+}
+
+configurations {
+	// Only used to embed LaunchWrapper compatibility classes in the final mod jar.
+	launchWrapperBundle
 }
 
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
 
-	mappings ploceus.featherMappings(project.feather_build)
+	// port: build LiteLoader's original MCP-named sources without renaming them
+	mappings ploceus.mcpMappings('stable', '1.12', '39')
+
+	// Realms was a separate vanilla 1.12.2 library referenced by LiteLoader's client API
+	implementation 'com.mojang:realms:1.10.22'
+
+	// LiteLoader's bytecode utilities use ASM; compile against the ASM major used by Fabric Loader
+	implementation 'org.ow2.asm:asm:9.8'
+	implementation 'org.ow2.asm:asm-commons:9.8'
+	implementation 'org.ow2.asm:asm-tree:9.8'
+	implementation 'org.ow2.asm:asm-util:9.8'
+	implementation 'org.ow2.asm:asm-analysis:9.8'
+
+	// LiteLoader's original API signatures reference LaunchWrapper types; do not use its tweaker pipeline
+	implementation('net.minecraft:launchwrapper:1.12') {
+		exclude group: 'org.ow2.asm' // avoid duplicate ASM classes with Fabric Loader
+	}
+	launchWrapperBundle('net.minecraft:launchwrapper:1.12') {
+		exclude group: 'org.ow2.asm'
+	}
+
+	// Runtime remapping of official/Notch-named litemods. This is a plain library dependency:
+	// MRA is not remapped (it has no Minecraft references) and its nested Fabric mods stay intact.
+	implementation "maven.modrinth:mod-remapping-api:${project.mod_remapping_api}"
+	// We only compile against SPASM's transformer API; the SPASM mod itself is supplied by MRA at runtime.
+	compileOnly "maven.modrinth:spasm:${project.spasm_version}"
 
 	ploceus.dependOsl(project.osl_version)
+}
+
+loom {
+	// port: LiteLoader's legacy Mixin annotations all share one Loom-generated refmap
+	mixin {
+		useLegacyMixinAp = true
+		defaultRefmapName = 'mixins.liteloader.refmap.json'
+	}
+	runs {
+		client {
+			// port: MRA's dev classpath detection expects unshaded tinyremapper; use its bundled shaded libs instead
+			property 'fabric-mod-remapper-api.dev', 'true'
+		}
+	}
+}
+
+// port: never block automated dev runs on Loom's Windows Microsoft credential prompt
+tasks.configureEach {
+	if (it.name == 'runClient' || it.name == 'runServer') {
+		if (it.hasProperty('microsoftAuthenticationEnabled')) {
+			it.microsoftAuthenticationEnabled.set(false)
+		}
+	}
 }
 
 processResources {
@@ -41,39 +100,29 @@ tasks.withType(JavaCompile).configureEach {
 }
 
 java {
-	// Still required by IDEs such as Eclipse and Visual Studio Code
 	sourceCompatibility = JavaVersion.VERSION_1_8
 	targetCompatibility = JavaVersion.VERSION_1_8
-
-	// Loom will automatically attach sourcesJar to a RemapSourcesJar task and to the "build" task if it is present.
-	// If you remove this line, sources will not be generated.
 	withSourcesJar()
-
-	// If this mod is going to be a library, then it should also generate Javadocs in order to aid with development.
-	// Uncomment this line to generate them.
-	// withJavadocJar()
 }
 
-// If you plan to use a different file for the license, don't forget to change the file name here!
 jar {
 	from('LICENSE') {
 		rename { "${it}_${base.archivesName.get()}" }
 	}
+	// port: ship LaunchWrapper classes for production runtime compatibility with LiteLoader's API types
+	from({
+		configurations.launchWrapperBundle.files.collect { zipTree(it) }
+	}) {
+		include 'net/minecraft/launchwrapper/**'
+	}
 }
 
-// Configure the maven publication
 publishing {
 	publications {
 		mavenJava(MavenPublication) {
 			from components.java
 		}
 	}
-
-	// See https://docs.gradle.org/current/userguide/publishing_maven.html for information on how to set up publishing.
 	repositories {
-		// Add repositories to publish to here.
-		// Notice: This block does NOT have the same function as the block in the top level.
-		// The repositories here will be used for publishing your artifact, not for
-		// retrieving dependencies.
 	}
 }

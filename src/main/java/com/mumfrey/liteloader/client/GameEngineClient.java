@@ -46,7 +46,9 @@ public class GameEngineClient implements GameEngine<Minecraft, IntegratedServer>
     @Override
     public Profiler getProfiler()
     {
-        return this.engine.mcProfiler;
+        //port: MCP stable_39 names this field profiler
+        //return this.engine.mcProfiler;
+        return this.engine.profiler;
     }
 
     /* (non-Javadoc)

@@ -4,7 +4,7 @@
     "compatibilityLevel": "JAVA_8",
     "target": "@env(DEFAULT)",
     "package": "com.mumfrey.liteloader.common.mixin",
-    "refmap": "mixins.liteloader.core.refmap.json",
+    "refmap": "mixins.liteloader.refmap.json",
     "mixins": [
         "MixinMinecraftServer",
         "MixinPlayerList",

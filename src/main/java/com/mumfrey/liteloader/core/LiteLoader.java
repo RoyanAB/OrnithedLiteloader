@@ -10,7 +10,8 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
 
-import javax.activity.InvalidActivityException;
+//port: javax.activity was removed from modern JDKs
+//import javax.activity.InvalidActivityException;
 
 import org.spongepowered.asm.mixin.MixinEnvironment;
 
@@ -621,11 +622,15 @@ public final class LiteLoader
      * @param modName Mod's name, identifier or class name
      * @throws InvalidActivityException
      */
-    public <T extends LiteMod> T getMod(String modName) throws InvalidActivityException, IllegalArgumentException
+    //port: javax.activity.InvalidActivityException is unavailable on modern JDKs
+    //public <T extends LiteMod> T getMod(String modName) throws InvalidActivityException, IllegalArgumentException
+    public <T extends LiteMod> T getMod(String modName) throws IllegalArgumentException
     {
         if (!this.modInitComplete)
         {
-            throw new InvalidActivityException("Attempted to get a reference to a mod before loader startup is complete");
+            //port: InvalidActivityException is unavailable on modern JDKs
+            //throw new InvalidActivityException("Attempted to get a reference to a mod before loader startup is complete");
+            throw new IllegalStateException("Attempted to get a reference to a mod before loader startup is complete");
         }
 
         return this.mods.getMod(modName);
@@ -1056,5 +1061,23 @@ public final class LiteLoader
         LiteLoaderLogger.info(Verbosity.REDUCED, "LiteLoader begin POSTINIT...");
 
         LiteLoader.instance.onPostInit();
+    }
+
+    //port: Fabric bootstrap bridges, avoid loading LaunchClassLoader at runtime
+    public static void createFabricInstance(LoaderEnvironment environment, LoaderProperties properties)
+    {
+        createInstance(environment, properties, null);
+    }
+
+    //port: Fabric bootstrap bridge
+    public static void invokeFabricInit()
+    {
+        invokeInit();
+    }
+
+    //port: Fabric bootstrap bridge
+    public static void invokeFabricPostInit()
+    {
+        invokePostInit();
     }
 }

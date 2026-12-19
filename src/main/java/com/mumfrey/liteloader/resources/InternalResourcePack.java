@@ -73,7 +73,9 @@ public class InternalResourcePack implements IResourcePack
     private InputStream getResourceStream(ResourceLocation resourceLocation)
     {
         return this.resourceClass.getResourceAsStream(String.format("/assets/%s/%s",
-                resourceLocation.getResourceDomain(), resourceLocation.getResourcePath()));
+                //port: MCP stable_39 names these getNamespace()/getPath()
+                //resourceLocation.getResourceDomain(), resourceLocation.getResourcePath()));
+                resourceLocation.getNamespace(), resourceLocation.getPath()));
     }
 
     /* (non-Javadoc)

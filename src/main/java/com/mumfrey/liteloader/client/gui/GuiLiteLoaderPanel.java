@@ -602,7 +602,8 @@ public class GuiLiteLoaderPanel extends GuiScreen
      * @see net.minecraft.client.gui.GuiScreen#mouseClicked(int, int, int)
      */
     @Override
-    protected void mouseClicked(int mouseX, int mouseY, int button) throws IOException
+    //port: MCP stable_39 GuiScreen#mouseClicked no longer declares IOException
+    protected void mouseClicked(int mouseX, int mouseY, int button)
     {
         this.currentPanel.mousePressed(mouseX - LEFT_EDGE, mouseY, button);
 
@@ -642,7 +643,8 @@ public class GuiLiteLoaderPanel extends GuiScreen
      * @see net.minecraft.client.gui.GuiScreen#handleMouseInput()
      */
     @Override
-    public void handleMouseInput() throws IOException
+    //port: MCP stable_39 GuiScreen#handleMouseInput no longer declares IOException
+    public void handleMouseInput()
     {
         int mouseWheelDelta = Mouse.getEventDWheel();
         if (mouseWheelDelta != 0)

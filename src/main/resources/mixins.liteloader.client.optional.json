@@ -4,7 +4,7 @@
     "compatibilityLevel": "JAVA_8",
     "target": "@env(DEFAULT)",
     "package": "com.mumfrey.liteloader.client.mixin",
-    "refmap": "mixins.liteloader.client.refmap.json",
+    "refmap": "mixins.liteloader.refmap.json",
     "mixins": [
         "MixinRealmsMainScreen"
     ]
