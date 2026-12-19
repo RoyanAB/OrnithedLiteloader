@@ -27,7 +27,6 @@ repositories {
 configurations {
 	// Used to embed compatibility classes needed by the legacy LiteLoader API in the final mod jar.
 	launchWrapperBundle
-	realmsBundle
 }
 
 dependencies {
@@ -36,11 +35,6 @@ dependencies {
 
 	// port: build LiteLoader's original MCP-named sources without renaming them
 	mappings ploceus.mcpMappings('stable', '1.12', '39')
-
-	// Realms is absent in production. Compile against the real legacy API and embed only the
-	// non-UI Realms compatibility classes (the Realms screen/mixin integration is removed).
-	compileOnly 'com.mojang:realms:1.10.22'
-	realmsBundle 'com.mojang:realms:1.10.22'
 
 	// LiteLoader's bytecode utilities use ASM; Fabric Loader provides ASM at runtime.
 	// Do not bundle or relocate ASM here: LiteLoader's public ClassTransformer/ByteCodeUtilities
@@ -123,16 +117,6 @@ jar {
 		configurations.launchWrapperBundle.files.collect { zipTree(it) }
 	}) {
 		include 'net/minecraft/launchwrapper/**'
-	}
-	// port: ship the real (non-UI) Realms compatibility classes needed by LiteLoader's legacy API types
-	from({
-		configurations.realmsBundle.files.collect { zipTree(it) }
-	}) {
-		include 'com/mojang/realmsclient/dto/**'
-		include 'com/mojang/realmsclient/util/**'
-		include 'com/mojang/realmsclient/client/**'
-		include 'com/mojang/realmsclient/exception/**'
-		include 'com/mojang/realmsclient/RealmsVersion.class'
 	}
 }
 

@@ -71,10 +71,10 @@ The dev `runClient` task can be run with:
       TinyRemapper/MappingIO classes in this dev setup.
 - LaunchWrapper is embedded into the final jar only for legacy API type compatibility; its tweaker/classloader pipeline
   is not used.
-- Realms is not present in production. The Realms dependency is compile-only for the legacy `JoinGameListener` API; the
-  real non-UI Realms compatibility classes (dto/util/client/exception) are embedded in the final jar, while
-  `RealmsMainScreen`/the Realms UI and its mixin/optional mixin config were removed. Realms-specific event hooks are
-  no-ops (the `RealmsServer` argument is always `null`).
+- Realms is not present in production and has no build or runtime dependency. An empty
+  `com.mojang.realmsclient.dto.RealmsServer` compatibility class is shipped in the final jar so the legacy
+  `JoinGameListener` API keeps its signature; Realms-specific event hooks are no-ops and always pass `null`.
+  `RealmsMainScreen`/the Realms UI and its mixin/optional mixin config were removed.
 - ASM is supplied by Fabric Loader at runtime and is intentionally not bundled or relocated, because LiteLoader's public
   transformer API exposes `org.objectweb.asm` types to litemod transformers.
 
