@@ -31,14 +31,14 @@ public class ObfuscationUtilities
 
     public static boolean fmlIsPresent()
     {
-        for (IClassTransformer transformer : Launch.classLoader.getTransformers())
-        {
-            if (transformer.getClass().getName().contains("fml"))
-            {
-                return true;
-            }
-        }
-
+        //port: Fabric has no LaunchWrapper transformer list or FML transformer
+        //for (IClassTransformer transformer : Launch.classLoader.getTransformers())
+        //{
+        //    if (transformer.getClass().getName().contains("fml"))
+        //    {
+        //        return true;
+        //    }
+        //}
         return false;
     }
     

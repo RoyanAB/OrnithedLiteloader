@@ -12,6 +12,7 @@ import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.core.LiteLoaderMods;
 import com.mumfrey.liteloader.launch.LoaderProperties;
 import com.mumfrey.liteloader.resources.InternalResourcePack;
+import com.mumfrey.liteloader.util.log.LiteLoaderLogger;
 
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.resources.IResourceManager;
@@ -61,13 +62,24 @@ public class LiteLoaderCoreProviderClient implements CoreProvider
     @Override
     public void onPostInit(GameEngine<?, ?> engine)
     {
-        SimpleReloadableResourceManager resourceManager = (SimpleReloadableResourceManager)engine.getResources().getResourceManager();
-        SoundHandler soundHandler = ((GameEngineClient)engine).getSoundHandler();
-        this.soundHandlerReloadInhibitor = new SoundHandlerReloadInhibitor(resourceManager, soundHandler);
-
-        if (this.inhibitSoundManagerReload)
+        //port: OSL/other Fabric mods can wrap the vanilla resource manager; only install the inhibitor for the vanilla type
+        Object resourceManagerObject = engine.getResources().getResourceManager();
+        //SimpleReloadableResourceManager resourceManager = (SimpleReloadableResourceManager)resourceManagerObject;
+        //SoundHandler soundHandler = ((GameEngineClient)engine).getSoundHandler();
+        //this.soundHandlerReloadInhibitor = new SoundHandlerReloadInhibitor(resourceManager, soundHandler);
+        if (resourceManagerObject instanceof SimpleReloadableResourceManager)
         {
-            this.soundHandlerReloadInhibitor.inhibit();
+            SimpleReloadableResourceManager resourceManager = (SimpleReloadableResourceManager)resourceManagerObject;
+            SoundHandler soundHandler = ((GameEngineClient)engine).getSoundHandler();
+            this.soundHandlerReloadInhibitor = new SoundHandlerReloadInhibitor(resourceManager, soundHandler);
+            if (this.inhibitSoundManagerReload)
+            {
+                this.soundHandlerReloadInhibitor.inhibit();
+            }
+        }
+        else
+        {
+            LiteLoaderLogger.info("ResourceManager is wrapped by another mod; skipping LiteLoader sound handler reload inhibitor");
         }
 
         // Add self as a resource pack for texture/lang resources

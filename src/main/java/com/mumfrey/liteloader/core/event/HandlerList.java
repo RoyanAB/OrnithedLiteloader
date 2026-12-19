@@ -640,7 +640,9 @@ public class HandlerList<T> extends LinkedList<T> implements FastIterableDeque<T
          */
         HandlerListClassLoader(Class<T> type, ReturnLogicOp logicOp, IHandlerListDecorator<T> decorator)
         {
-            super(new URL[0], Launch.classLoader);
+            //port: Fabric uses its Knot classloader instead of LaunchWrapper
+            //super(new URL[0], Launch.classLoader);
+            super(new URL[0], HandlerList.class.getClassLoader());
             this.type = type;
             this.typeRef = type.getName().replace('.', '/');
             this.logicOp = logicOp;
@@ -724,8 +726,10 @@ public class HandlerList<T> extends LinkedList<T> implements FastIterableDeque<T
             try
             {
                 // Read the basic class template
-                byte[] bytes = ByteCodeUtilities.applyTransformers(this.getTemplate().name,
-                        Launch.classLoader.getClassBytes(this.getTemplate().name));
+                //port: read bytes from the Fabric classloader; no LaunchWrapper transformers
+                //byte[] bytes = ByteCodeUtilities.applyTransformers(this.getTemplate().name,
+                //        Launch.classLoader.getClassBytes(this.getTemplate().name));
+                byte[] bytes = HandlerListClassLoader.getClassBytes(this.getTemplate().name);
                 ClassReader classReader = new ClassReader(bytes);
                 ClassNode classNode = new ClassNode();
                 classReader.accept(classNode, ClassReader.EXPAND_FRAMES);
@@ -1110,16 +1114,42 @@ public class HandlerList<T> extends LinkedList<T> implements FastIterableDeque<T
          * @param name
          * @throws IOException
          */
-        private static byte[] getInterfaceBytes(String name) throws IOException
+        //port: read class bytes through the Fabric classloader instead of LaunchWrapper
+        private static byte[] getClassBytes(String name) throws IOException
         {
-            byte[] bytes = Launch.classLoader.getClassBytes(name);
-
-            for (final IClassTransformer transformer : Launch.classLoader.getTransformers())
+            java.io.InputStream stream = HandlerList.class.getClassLoader().getResourceAsStream(name.replace('.', '/') + ".class");
+            if (stream == null)
             {
-                bytes = transformer.transform(name, name, bytes);
+                throw new IOException("Unable to locate class bytes for " + name);
             }
 
-            return bytes;
+            try
+            {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buffer = new byte[4096];
+                int read;
+                while ((read = stream.read(buffer)) != -1)
+                {
+                    out.write(buffer, 0, read);
+                }
+                return out.toByteArray();
+            }
+            finally
+            {
+                stream.close();
+            }
+        }
+
+        private static byte[] getInterfaceBytes(String name) throws IOException
+        {
+            //port: Fabric has no LaunchWrapper transformer list
+            //byte[] bytes = Launch.classLoader.getClassBytes(name);
+            //for (final IClassTransformer transformer : Launch.classLoader.getTransformers())
+            //{
+            //    bytes = transformer.transform(name, name, bytes);
+            //}
+            //return bytes;
+            return HandlerListClassLoader.getClassBytes(name);
         }
     }
 }

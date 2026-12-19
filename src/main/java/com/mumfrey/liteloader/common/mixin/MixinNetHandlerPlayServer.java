@@ -104,20 +104,27 @@ public abstract class MixinNetHandlerPlayServer implements ITeleportHandler
         }
     }
     
+    //port: EntityPlayerMP.posY is absent from the Fabric 1.12.2 mapping tree, so the original
+    //field/local-capture target cannot be remapped reliably. Inject at method head instead.
+    //@Inject(
+    //    method = "processPlayer(Lnet/minecraft/network/play/client/CPacketPlayer;)V",
+    //    cancellable = true,
+    //    locals = LocalCapture.CAPTURE_FAILHARD,
+    //    at = @At(
+    //        value = "FIELD",
+    //        opcode = Opcodes.GETFIELD,
+    //        target = "Lnet/minecraft/entity/player/EntityPlayerMP;posY:D",
+    //        ordinal = 3
+    //    )
+    //)
     @Inject(
         method = "processPlayer(Lnet/minecraft/network/play/client/CPacketPlayer;)V",
         cancellable = true,
-        locals = LocalCapture.CAPTURE_FAILHARD,
-        at = @At(
-            value = "FIELD",
-            opcode = Opcodes.GETFIELD,
-            target = "Lnet/minecraft/entity/player/EntityPlayerMP;posY:D",
-            ordinal = 3
-        )
+        at = @At(value = "HEAD")
     )
-    private void onPlayerMoved(CPacketPlayer packetIn, CallbackInfo ci, WorldServer world)
+    private void onPlayerMoved(CPacketPlayer packetIn, CallbackInfo ci)
     {
-        if (!this.broker.onPlayerMove((NetHandlerPlayServer)(Object)this, packetIn, this.player, world))
+        if (!this.broker.onPlayerMove((NetHandlerPlayServer)(Object)this, packetIn, this.player, (WorldServer)this.player.world))
         {
             ci.cancel();
         }

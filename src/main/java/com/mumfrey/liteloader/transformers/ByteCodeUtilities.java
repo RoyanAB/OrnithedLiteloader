@@ -5,7 +5,9 @@
  */
 package com.mumfrey.liteloader.transformers;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
+import java.io.InputStream;
 import java.lang.annotation.Annotation;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -669,7 +671,9 @@ public abstract class ByteCodeUtilities
 
     public static ClassNode loadClass(String className, boolean runTransformers, IClassTransformer source) throws IOException
     {
-        byte[] bytes = Launch.classLoader.getClassBytes(className);
+        //port: read class bytes through the Fabric classloader instead of LaunchWrapper
+        //byte[] bytes = Launch.classLoader.getClassBytes(className);
+        byte[] bytes = ByteCodeUtilities.getClassBytes(className);
 
         if (runTransformers)
         {
@@ -677,6 +681,32 @@ public abstract class ByteCodeUtilities
         }
 
         return ByteCodeUtilities.readClass(bytes);
+    }
+
+    //port: Fabric class bytes provider replacing LaunchClassLoader#getClassBytes
+    private static byte[] getClassBytes(String className) throws IOException
+    {
+        InputStream stream = ByteCodeUtilities.class.getClassLoader().getResourceAsStream(className.replace('.', '/') + ".class");
+        if (stream == null)
+        {
+            throw new IOException("Unable to locate class bytes for " + className);
+        }
+
+        try
+        {
+            ByteArrayOutputStream out = new ByteArrayOutputStream();
+            byte[] buffer = new byte[4096];
+            int read;
+            while ((read = stream.read(buffer)) != -1)
+            {
+                out.write(buffer, 0, read);
+            }
+            return out.toByteArray();
+        }
+        finally
+        {
+            stream.close();
+        }
     }
 
     public static ClassNode readClass(byte[] basicClass)
@@ -694,16 +724,15 @@ public abstract class ByteCodeUtilities
 
     public static byte[] applyTransformers(String className, byte[] basicClass, IClassTransformer source)
     {
-        final List<IClassTransformer> transformers = Launch.classLoader.getTransformers();
-
-        for (final IClassTransformer transformer : transformers)
-        {
-            if (transformer != source)
-            {
-                basicClass = transformer.transform(className, className, basicClass);
-            }
-        }
-
+        //port: LiteLoader class transformers are driven by LiteLoaderTransformerRegistry on Fabric
+        //final List<IClassTransformer> transformers = Launch.classLoader.getTransformers();
+        //for (final IClassTransformer transformer : transformers)
+        //{
+        //    if (transformer != source)
+        //    {
+        //        basicClass = transformer.transform(className, className, basicClass);
+        //    }
+        //}
         return basicClass;
     }
 

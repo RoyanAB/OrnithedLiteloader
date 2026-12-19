@@ -50,8 +50,11 @@ public abstract class MixinMinecraft implements IMinecraft
     @Inject(method = "init()V", at = @At(value = "NEW", target = "net/minecraft/client/renderer/EntityRenderer"))
     private void init(CallbackInfo ci)
     {
-        LiteLoaderTweaker.init();
-        LiteLoaderTweaker.postInit();
+        //port: LiteLoaderTweaker was a LaunchWrapper tweaker; use the Fabric bootstrap instead
+        //LiteLoaderTweaker.init();
+        //LiteLoaderTweaker.postInit();
+        cn.royan.ornithedliteloader.bootstrap.FabricBootstrap.init();
+        cn.royan.ornithedliteloader.bootstrap.FabricBootstrap.postInit();
     }
     
     @Inject(method = "init()V", at = @At(value = "NEW", target = "net/minecraft/client/renderer/texture/TextureMap"))

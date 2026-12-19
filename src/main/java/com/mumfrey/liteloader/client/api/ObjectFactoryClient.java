@@ -157,7 +157,8 @@ class ObjectFactoryClient implements ObjectFactory<Minecraft, IntegratedServer>
     {
         try
         {
-            Class<?> progressManagerClass = Class.forName("net.minecraftforge.fml.common.ProgressManager", false, Launch.classLoader);
+            //port: use the Fabric classloader instead of Launch.classLoader
+            Class<?> progressManagerClass = Class.forName("net.minecraftforge.fml.common.ProgressManager", false, ObjectFactoryClient.class.getClassLoader());
             return; // Disable my loading bar if Forge's is present
         }
         catch (ClassNotFoundException ex)

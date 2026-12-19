@@ -13,7 +13,8 @@ import com.mumfrey.liteloader.interfaces.LoadableMod;
  * 
  * @author Adam Mummery-Smith
  */
-class Mod extends ModInfo<LoadableMod<?>>
+//port: made public so the Fabric enumerator can construct Mod entries directly
+public class Mod extends ModInfo<LoadableMod<?>>
 {
     /**
      * Mod class

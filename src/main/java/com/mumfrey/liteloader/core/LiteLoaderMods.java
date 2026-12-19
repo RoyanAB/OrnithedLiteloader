@@ -717,6 +717,11 @@ public class LiteLoaderMods
     private void validateModTransformers()
     {
         ClassTransformerManager transformerManager = this.environment.getTransformerManager();
+        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
+        if (transformerManager == null)
+        {
+            return;
+        }
         Set<String> injectedTransformers = transformerManager.getInjectedTransformers();
 
         for (Mod mod : this.loadedMods)
@@ -774,6 +779,11 @@ public class LiteLoaderMods
     {
         if (!mod.hasClassTransformers()) return false;
 
+        //port: Fabric uses FabricBootstrap's transformer registry instead of LaunchWrapper's ClassTransformerManager
+        if (this.environment.getTransformerManager() == null)
+        {
+            return false;
+        }
         Set<String> injectedTransformers = this.environment.getTransformerManager().getInjectedTransformers();
         List<String> modTransformers = ((TweakContainer<?>)mod.getContainer()).getClassTransformerClassNames();
 
