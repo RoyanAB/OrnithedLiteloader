@@ -26,8 +26,8 @@ gui.unknown=Desconhecido
 gui.status.loaded=Carregado
 gui.status.active=Ativo
 gui.status.disabled=Desativado
-gui.status.pending.enabled=Ativado na próxima inicialização 
-gui.status.pending.disabled=Desativado na próxima inicialização 
+gui.status.pending.enabled=Ativado na próxima inicialização
+gui.status.pending.disabled=Desativado na próxima inicialização
 gui.status.missingdeps=dependências não existentes
 gui.status.missingapis=Faltando APIs necessárias
 gui.description.missingdeps=dependências não existentes: %s
@@ -39,7 +39,6 @@ gui.mod.usingapi=Utilizar API adicional
 
 gui.settings.title=%s Configurações
 gui.saveandclose=Salvar & Fechar
-
 
 
 

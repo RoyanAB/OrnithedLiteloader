@@ -5,145 +5,124 @@
  */
 package com.mumfrey.liteloader.client.gui;
 
-import org.lwjgl.input.Keyboard;
-
 import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.interfaces.PanelManager;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.FontRenderer;
 import net.minecraft.client.gui.GuiButton;
 import net.minecraft.client.resources.I18n;
+import org.lwjgl.input.Keyboard;
 
-class GuiPanelSettings extends GuiPanel
-{
-    private final GuiLiteLoaderPanel parentScreen;
-    
-    private GuiCheckbox chkShowTab, chkNoHide;
+class GuiPanelSettings extends GuiPanel {
+	private final GuiLiteLoaderPanel parentScreen;
 
-    private boolean hide;
+	private GuiCheckbox chkShowTab, chkNoHide;
 
-    private String[] helpText = new String[3];
-    
-    GuiPanelSettings(GuiLiteLoaderPanel parentScreen, Minecraft minecraft)
-    {
-        super(minecraft);
+	private boolean hide;
 
-        this.parentScreen = parentScreen;
-        this.helpText[0] = I18n.format("gui.settings.showtab.help1");
-        this.helpText[1] = I18n.format("gui.settings.showtab.help2");
-        this.helpText[2] = I18n.format("gui.settings.notabhide.help1");
-    }
+	private final String[] helpText = new String[3];
 
-    @Override
-    public void close()
-    {
-        this.hide = true;
-    }
+	GuiPanelSettings(GuiLiteLoaderPanel parentScreen, Minecraft minecraft) {
+		super(minecraft);
 
-    @Override
-    boolean isCloseRequested()
-    {
-        boolean hide = this.hide;
-        this.hide = false;
-        return hide;
-    }
+		this.parentScreen = parentScreen;
+		this.helpText[0] = I18n.format("gui.settings.showtab.help1");
+		this.helpText[1] = I18n.format("gui.settings.showtab.help2");
+		this.helpText[2] = I18n.format("gui.settings.notabhide.help1");
+	}
 
-    @Override
-    void setSize(int width, int height)
-    {
-        super.setSize(width, height);
+	@Override
+	public void close() {
+		this.hide = true;
+	}
 
-        this.controls.add(new GuiButton(-1, this.width - 99 - MARGIN, this.height - BOTTOM + 9, 100, 20, I18n.format("gui.done")));
-        this.controls.add(this.chkShowTab = new GuiCheckbox(0, 34, 90, I18n.format("gui.settings.showtab.label")));
-        this.controls.add(this.chkNoHide = new GuiCheckbox(1, 34, 128, I18n.format("gui.settings.notabhide.label")));
+	@Override
+	boolean isCloseRequested() {
+		boolean hide = this.hide;
+		this.hide = false;
+		return hide;
+	}
 
-        this.updateCheckBoxes();
-    }
+	@Override
+	void setSize(int width, int height) {
+		super.setSize(width, height);
 
-    private void updateCheckBoxes()
-    {
-        PanelManager<?> panelManager = LiteLoader.getModPanelManager();
+		this.controls.add(new GuiButton(-1, this.width - 99 - MARGIN, this.height - BOTTOM + 9, 100, 20, I18n.format("gui.done")));
+		this.controls.add(this.chkShowTab = new GuiCheckbox(0, 34, 90, I18n.format("gui.settings.showtab.label")));
+		this.controls.add(this.chkNoHide = new GuiCheckbox(1, 34, 128, I18n.format("gui.settings.notabhide.label")));
 
-        this.chkShowTab.checked = panelManager.isTabVisible();
-        this.chkNoHide.checked = panelManager.isTabAlwaysExpanded();
-    }
+		this.updateCheckBoxes();
+	}
 
-    private void updateSettings()
-    {
-        PanelManager<?> panelManager = LiteLoader.getModPanelManager();
+	private void updateCheckBoxes() {
+		PanelManager<?> panelManager = LiteLoader.getModPanelManager();
 
-        panelManager.setTabVisible(this.chkShowTab.checked);
-        panelManager.setTabAlwaysExpanded(this.chkNoHide.checked);
-    }
+		this.chkShowTab.checked = panelManager.isTabVisible();
+		this.chkNoHide.checked = panelManager.isTabAlwaysExpanded();
+	}
 
-    @Override
-    void draw(int mouseX, int mouseY, float partialTicks)
-    {
-        this.parentScreen.drawInfoPanel(mouseX, mouseY, partialTicks, 0, 38);
+	private void updateSettings() {
+		PanelManager<?> panelManager = LiteLoader.getModPanelManager();
 
-        FontRenderer fontRenderer = this.mc.fontRenderer;
-        int brandColour = this.parentScreen.getBrandColour();
+		panelManager.setTabVisible(this.chkShowTab.checked);
+		panelManager.setTabAlwaysExpanded(this.chkNoHide.checked);
+	}
 
-        fontRenderer.drawString(this.helpText[0], 50, 104, brandColour);
-        fontRenderer.drawString(this.helpText[1], 50, 114, brandColour);
-        fontRenderer.drawString(this.helpText[2], 50, 142, brandColour);
+	@Override
+	void draw(int mouseX, int mouseY, float partialTicks) {
+		this.parentScreen.drawInfoPanel(mouseX, mouseY, partialTicks, 0, 38);
 
-        super.draw(mouseX, mouseY, partialTicks);
-    }
+		FontRenderer fontRenderer = this.mc.fontRenderer;
+		int brandColour = this.parentScreen.getBrandColour();
 
-    @Override
-    void actionPerformed(GuiButton control)
-    {
-        if (control.id == -1)
-        {
-            this.close();
-            return;
-        }
+		fontRenderer.drawString(this.helpText[0], 50, 104, brandColour);
+		fontRenderer.drawString(this.helpText[1], 50, 114, brandColour);
+		fontRenderer.drawString(this.helpText[2], 50, 142, brandColour);
 
-        if (control instanceof GuiCheckbox)
-        {
-            ((GuiCheckbox)control).checked = !((GuiCheckbox)control).checked;
-            this.updateSettings();
-        }
-    }
+		super.draw(mouseX, mouseY, partialTicks);
+	}
 
-    @Override
-    void keyPressed(char keyChar, int keyCode)
-    {
-        if (keyCode == Keyboard.KEY_ESCAPE)
-        {
-            this.close();
-        }
-    }
+	@Override
+	void actionPerformed(GuiButton control) {
+		if (control.id == -1) {
+			this.close();
+			return;
+		}
 
-    @Override
-    void onTick()
-    {
-    }
+		if (control instanceof GuiCheckbox) {
+			((GuiCheckbox) control).checked = !((GuiCheckbox) control).checked;
+			this.updateSettings();
+		}
+	}
 
-    @Override
-    void onHidden()
-    {
-    }
+	@Override
+	void keyPressed(char keyChar, int keyCode) {
+		if (keyCode == Keyboard.KEY_ESCAPE) {
+			this.close();
+		}
+	}
 
-    @Override
-    void onShown()
-    {
-    }
+	@Override
+	void onTick() {
+	}
 
-    @Override
-    void mouseMoved(int mouseX, int mouseY)
-    {
-    }
+	@Override
+	void onHidden() {
+	}
 
-    @Override
-    void mouseReleased(int mouseX, int mouseY, int mouseButton)
-    {
-    }
+	@Override
+	void onShown() {
+	}
 
-    @Override
-    void mouseWheelScrolled(int mouseWheelDelta)
-    {
-    }
+	@Override
+	void mouseMoved(int mouseX, int mouseY) {
+	}
+
+	@Override
+	void mouseReleased(int mouseX, int mouseY, int mouseButton) {
+	}
+
+	@Override
+	void mouseWheelScrolled(int mouseWheelDelta) {
+	}
 }

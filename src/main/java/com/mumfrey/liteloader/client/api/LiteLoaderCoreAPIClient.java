@@ -5,8 +5,6 @@
  */
 package com.mumfrey.liteloader.client.api;
 
-import java.util.List;
-
 import com.google.common.collect.ImmutableList;
 import com.google.common.collect.ObjectArrays;
 import com.mumfrey.liteloader.api.CoreProvider;
@@ -20,147 +18,135 @@ import com.mumfrey.liteloader.core.LiteLoader;
 import com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI;
 import com.mumfrey.liteloader.interfaces.ObjectFactory;
 import com.mumfrey.liteloader.messaging.MessageBus;
-//port: legacy ModEvents transformer injection is disabled on Fabric
-//import com.mumfrey.liteloader.transformers.event.json.ModEvents;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.server.integrated.IntegratedServer;
+
+import java.util.List;
 
 /**
  * Client side of the core API
  *
  * @author Adam Mummery-Smith
  */
-public class LiteLoaderCoreAPIClient extends LiteLoaderCoreAPI
-{
-    private static final String PKG_LITELOADER_CLIENT = LiteLoaderCoreAPI.PKG_LITELOADER + ".client";
+public class LiteLoaderCoreAPIClient extends LiteLoaderCoreAPI {
+	private static final String PKG_LITELOADER_CLIENT = LiteLoaderCoreAPI.PKG_LITELOADER + ".client";
 
-    //port: LaunchWrapper transformers are disabled on Fabric; packet events use PacketEventTransformer
-    private static final String[] requiredTransformers = new String[0];
+	//port: LaunchWrapper transformers are disabled on Fabric; packet events use PacketEventTransformer
+	private static final String[] requiredTransformers = new String[0];
 
-    private static final String[] requiredDownstreamTransformers = new String[0];
+	private static final String[] requiredDownstreamTransformers = new String[0];
 
-    private static final String[] clientMixinConfigs = new String[] {
-            "mixins.liteloader.client.json",
-            "mixins.liteloader.client.preinit.json",
-            "mixins.liteloader.client.optional.json",
-    };
+	private static final String[] clientMixinConfigs = new String[]{
+		"mixins.liteloader.client.json",
+		"mixins.liteloader.client.preinit.json",
+		"mixins.liteloader.client.optional.json",
+	};
 
-    private ObjectFactory<Minecraft, IntegratedServer> objectFactory;
-    
-    @Override
-    public String[] getMixinConfigs()
-    {
-        String[] commonConfigs = super.getMixinConfigs();
-        return ObjectArrays.concat(commonConfigs, LiteLoaderCoreAPIClient.clientMixinConfigs, String.class);
-    }
+	private ObjectFactory<Minecraft, IntegratedServer> objectFactory;
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getRequiredTransformers()
-     */
-    @Override
-    public String[] getRequiredTransformers()
-    {
-        return LiteLoaderCoreAPIClient.requiredTransformers;
-    }
+	@Override
+	public String[] getMixinConfigs() {
+		String[] commonConfigs = super.getMixinConfigs();
+		return ObjectArrays.concat(commonConfigs, LiteLoaderCoreAPIClient.clientMixinConfigs, String.class);
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI
-     *      #getRequiredDownstreamTransformers()
-     */
-    @Override
-    public String[] getRequiredDownstreamTransformers()
-    {
-        return LiteLoaderCoreAPIClient.requiredDownstreamTransformers;
-    }
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getRequiredTransformers()
+	 */
+	@Override
+	public String[] getRequiredTransformers() {
+		return LiteLoaderCoreAPIClient.requiredTransformers;
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getCustomisationProviders()
-     */
-    @Override
-    public List<CustomisationProvider> getCustomisationProviders()
-    {
-        return ImmutableList.<CustomisationProvider>of
-        (
-            new LiteLoaderBrandingProvider(),
-            new LiteLoaderModInfoDecorator(),
-            new Translator()
-        );
-    }
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI
+	 *      #getRequiredDownstreamTransformers()
+	 */
+	@Override
+	public String[] getRequiredDownstreamTransformers() {
+		return LiteLoaderCoreAPIClient.requiredDownstreamTransformers;
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getCoreProviders()
-     */
-    @Override
-    public List<CoreProvider> getCoreProviders()
-    {
-        return ImmutableList.<CoreProvider>of
-        (
-            new LiteLoaderCoreProviderClient(this.properties),
-            LiteLoader.getInput()
-        );
-    }
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getCustomisationProviders()
+	 */
+	@Override
+	public List<CustomisationProvider> getCustomisationProviders() {
+		return ImmutableList.of
+			(
+				new LiteLoaderBrandingProvider(),
+				new LiteLoaderModInfoDecorator(),
+				new Translator()
+			);
+	}
+
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getCoreProviders()
+	 */
+	@Override
+	public List<CoreProvider> getCoreProviders() {
+		return ImmutableList.of
+			(
+				new LiteLoaderCoreProviderClient(this.properties),
+				LiteLoader.getInput()
+			);
+	}
 
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getInterfaceProviders()
-     */
-    @Override
-    public List<InterfaceProvider> getInterfaceProviders()
-    {
-        ObjectFactory<?, ?> objectFactory = this.getObjectFactory();
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getInterfaceProviders()
+	 */
+	@Override
+	public List<InterfaceProvider> getInterfaceProviders() {
+		ObjectFactory<?, ?> objectFactory = this.getObjectFactory();
 
-        return ImmutableList.<InterfaceProvider>of
-        (
-            objectFactory.getEventBroker(),
-            objectFactory.getPacketEventBroker(),
-            objectFactory.getClientPluginChannels(),
-            objectFactory.getServerPluginChannels(),
-            MessageBus.getInstance()
-        );
-    }
+		return ImmutableList.of
+			(
+				objectFactory.getEventBroker(),
+				objectFactory.getPacketEventBroker(),
+				objectFactory.getClientPluginChannels(),
+				objectFactory.getServerPluginChannels(),
+				MessageBus.getInstance()
+			);
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getPreInitObservers()
-     */
-    @Override
-    public List<Observer> getPreInitObservers()
-    {
-        //port: ModEvents uses the legacy LaunchWrapper event transformer system, disabled on Fabric
-        //return ImmutableList.<Observer>of
-        //(
-        //    new ModEvents()
-        //);
-        return ImmutableList.<Observer>of();
-    }
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getPreInitObservers()
+	 */
+	@Override
+	public List<Observer> getPreInitObservers() {
+		//port: ModEvents uses the legacy LaunchWrapper event transformer system, disabled on Fabric
+		//return ImmutableList.<Observer>of
+		//(
+		//    new ModEvents()
+		//);
+		return ImmutableList.of();
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.api.LiteAPI#getObservers()
-     */
-    @Override
-    public List<Observer> getObservers()
-    {
-        ObjectFactory<?, ?> objectFactory = this.getObjectFactory();
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.api.LiteAPI#getObservers()
+	 */
+	@Override
+	public List<Observer> getObservers() {
+		ObjectFactory<?, ?> objectFactory = this.getObjectFactory();
 
-        return ImmutableList.<Observer>of
-        (
-            new ResourceObserver(),
-            objectFactory.getPanelManager(),
-            objectFactory.getEventBroker()
-        );
-    }
+		return ImmutableList.of
+			(
+				new ResourceObserver(),
+				objectFactory.getPanelManager(),
+				objectFactory.getEventBroker()
+			);
+	}
 
-    /* (non-Javadoc)
-     * @see com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI#getObjectFactory()
-     */
-    @Override
-    public ObjectFactory<?, ?> getObjectFactory()
-    {
-        if (this.objectFactory == null)
-        {
-            this.objectFactory = new ObjectFactoryClient(this.environment, this.properties);
-        }
+	/* (non-Javadoc)
+	 * @see com.mumfrey.liteloader.core.api.LiteLoaderCoreAPI#getObjectFactory()
+	 */
+	@Override
+	public ObjectFactory<?, ?> getObjectFactory() {
+		if (this.objectFactory == null) {
+			this.objectFactory = new ObjectFactoryClient(this.environment, this.properties);
+		}
 
-        return this.objectFactory;
-    }
+		return this.objectFactory;
+	}
 }

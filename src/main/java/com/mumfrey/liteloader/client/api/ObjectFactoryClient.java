@@ -5,18 +5,10 @@
  */
 package com.mumfrey.liteloader.client.api;
 
-import com.mumfrey.liteloader.client.ClientPluginChannelsClient;
-import com.mumfrey.liteloader.client.GameEngineClient;
-import com.mumfrey.liteloader.client.LiteLoaderEventBrokerClient;
-import com.mumfrey.liteloader.client.LiteLoaderPanelManager;
-import com.mumfrey.liteloader.client.PacketEventsClient;
+import com.mumfrey.liteloader.client.*;
 import com.mumfrey.liteloader.client.gui.startup.LoadingBar;
 import com.mumfrey.liteloader.common.GameEngine;
-import com.mumfrey.liteloader.core.ClientPluginChannels;
-import com.mumfrey.liteloader.core.LiteLoader;
-import com.mumfrey.liteloader.core.LiteLoaderEventBroker;
-import com.mumfrey.liteloader.core.PacketEvents;
-import com.mumfrey.liteloader.core.ServerPluginChannels;
+import com.mumfrey.liteloader.core.*;
 import com.mumfrey.liteloader.interfaces.ObjectFactory;
 import com.mumfrey.liteloader.interfaces.PanelManager;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
@@ -25,146 +17,122 @@ import com.mumfrey.liteloader.permissions.PermissionsManagerClient;
 import com.mumfrey.liteloader.permissions.PermissionsManagerServer;
 import com.mumfrey.liteloader.util.Input;
 import com.mumfrey.liteloader.util.InputManager;
-
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiScreen;
-import net.minecraft.launchwrapper.Launch;
 import net.minecraft.server.integrated.IntegratedServer;
 
 /**
  * Factory for lifetime loader objects for the client side
- * 
+ *
  * @author Adam Mummery-Smith
  */
-class ObjectFactoryClient implements ObjectFactory<Minecraft, IntegratedServer>
-{
-    private LoaderEnvironment environment;
+class ObjectFactoryClient implements ObjectFactory<Minecraft, IntegratedServer> {
+	private final LoaderEnvironment environment;
 
-    private LoaderProperties properties;
+	private final LoaderProperties properties;
 
-    private Input input;
+	private Input input;
 
-    private LiteLoaderEventBrokerClient clientEvents;
+	private LiteLoaderEventBrokerClient clientEvents;
 
-    private PacketEventsClient clientPacketEvents;
+	private PacketEventsClient clientPacketEvents;
 
-    private GameEngineClient engine;
+	private GameEngineClient engine;
 
-    private PanelManager<GuiScreen> modPanelManager;
+	private PanelManager<GuiScreen> modPanelManager;
 
-    private ClientPluginChannelsClient clientPluginChannels;
+	private ClientPluginChannelsClient clientPluginChannels;
 
-    private ServerPluginChannels serverPluginChannels;
+	private ServerPluginChannels serverPluginChannels;
 
-    ObjectFactoryClient(LoaderEnvironment environment, LoaderProperties properties)
-    {
-        this.environment = environment;
-        this.properties = properties;
-    }
+	ObjectFactoryClient(LoaderEnvironment environment, LoaderProperties properties) {
+		this.environment = environment;
+		this.properties = properties;
+	}
 
-    @Override
-    public Input getInput()
-    {
-        if (this.input == null)
-        {
-            this.input = new InputManager(this.environment, this.properties);
-        }
+	@Override
+	public Input getInput() {
+		if (this.input == null) {
+			this.input = new InputManager(this.environment, this.properties);
+		}
 
-        return this.input;
-    }
+		return this.input;
+	}
 
-    @Override
-    public LiteLoaderEventBroker<Minecraft, IntegratedServer> getEventBroker()
-    {
-        if (this.clientEvents == null)
-        {
-            this.clientEvents = new LiteLoaderEventBrokerClient(LiteLoader.getInstance(), (GameEngineClient)this.getGameEngine(), this.properties);
-        }
+	@Override
+	public LiteLoaderEventBroker<Minecraft, IntegratedServer> getEventBroker() {
+		if (this.clientEvents == null) {
+			this.clientEvents = new LiteLoaderEventBrokerClient(LiteLoader.getInstance(), (GameEngineClient) this.getGameEngine(), this.properties);
+		}
 
-        return this.clientEvents;
-    }
+		return this.clientEvents;
+	}
 
-    @Override
-    public PacketEvents getPacketEventBroker()
-    {
-        if (this.clientPacketEvents == null)
-        {
-            this.clientPacketEvents = new PacketEventsClient();
-        }
+	@Override
+	public PacketEvents getPacketEventBroker() {
+		if (this.clientPacketEvents == null) {
+			this.clientPacketEvents = new PacketEventsClient();
+		}
 
-        return this.clientPacketEvents;
-    }
+		return this.clientPacketEvents;
+	}
 
-    @Override
-    public GameEngine<Minecraft, IntegratedServer> getGameEngine()
-    {
-        if (this.engine == null)
-        {
-            this.engine = new GameEngineClient();
-        }
+	@Override
+	public GameEngine<Minecraft, IntegratedServer> getGameEngine() {
+		if (this.engine == null) {
+			this.engine = new GameEngineClient();
+		}
 
-        return this.engine;
-    }
+		return this.engine;
+	}
 
-    @Override
-    public PanelManager<GuiScreen> getPanelManager()
-    {
-        if (this.modPanelManager == null)
-        {
-            this.modPanelManager = new LiteLoaderPanelManager(this.getGameEngine(), this.environment, this.properties);
-        }
+	@Override
+	public PanelManager<GuiScreen> getPanelManager() {
+		if (this.modPanelManager == null) {
+			this.modPanelManager = new LiteLoaderPanelManager(this.getGameEngine(), this.environment, this.properties);
+		}
 
-        return this.modPanelManager;
-    }
+		return this.modPanelManager;
+	}
 
-    @Override
-    public ClientPluginChannels getClientPluginChannels()
-    {
-        if (this.clientPluginChannels == null)
-        {
-            this.clientPluginChannels = new ClientPluginChannelsClient();
-        }
+	@Override
+	public ClientPluginChannels getClientPluginChannels() {
+		if (this.clientPluginChannels == null) {
+			this.clientPluginChannels = new ClientPluginChannelsClient();
+		}
 
-        return this.clientPluginChannels;
-    }
+		return this.clientPluginChannels;
+	}
 
-    @Override
-    public ServerPluginChannels getServerPluginChannels()
-    {
-        if (this.serverPluginChannels == null)
-        {
-            this.serverPluginChannels = new ServerPluginChannels();
-        }
+	@Override
+	public ServerPluginChannels getServerPluginChannels() {
+		if (this.serverPluginChannels == null) {
+			this.serverPluginChannels = new ServerPluginChannels();
+		}
 
-        return this.serverPluginChannels;
-    }
+		return this.serverPluginChannels;
+	}
 
-    @Override
-    public PermissionsManagerClient getClientPermissionManager()
-    {
-        return PermissionsManagerClient.getInstance();
-    }
+	@Override
+	public PermissionsManagerClient getClientPermissionManager() {
+		return PermissionsManagerClient.getInstance();
+	}
 
-    @Override
-    public PermissionsManagerServer getServerPermissionManager()
-    {
-        return null;
-    }
+	@Override
+	public PermissionsManagerServer getServerPermissionManager() {
+		return null;
+	}
 
-    @SuppressWarnings("unused")
-    @Override
-    public void preBeginGame()
-    {
-        try
-        {
-            //port: use the Fabric classloader instead of Launch.classLoader
-            Class<?> progressManagerClass = Class.forName("net.minecraftforge.fml.common.ProgressManager", false, ObjectFactoryClient.class.getClassLoader());
-            return; // Disable my loading bar if Forge's is present
-        }
-        catch (ClassNotFoundException ex)
-        {
-        }
+	@SuppressWarnings("unused")
+	@Override
+	public void preBeginGame() {
+		try {
+			//port: use the Fabric classloader instead of Launch.classLoader
+			Class<?> progressManagerClass = Class.forName("net.minecraftforge.fml.common.ProgressManager", false, ObjectFactoryClient.class.getClassLoader());
+			return; // Disable my loading bar if Forge's is present
+		} catch (ClassNotFoundException ex) {
+		}
 
-        new LoadingBar();
-    }
+		new LoadingBar();
+	}
 }

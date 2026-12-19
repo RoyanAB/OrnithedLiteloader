@@ -51,15 +51,13 @@ gui.saveandclose=保存并关闭
 
 
 
-
-
 gui.log.button=LiteLoader日志
 gui.log.title=LiteLoader日志查看器
 gui.log.scalecheckbox=使用默认分辨率
 gui.log.postlog=上传日志
 gui.log.uploading=正在上传日志，请稍后……
 gui.log.uploadfailed=上传失败
-gui.log.uploadsuccess=上传成功，请到这里查看： 
+gui.log.uploadsuccess=上传成功，请到这里查看：
 gui.log.closedialog=关闭
 
 gui.error.title=%s的启动错误

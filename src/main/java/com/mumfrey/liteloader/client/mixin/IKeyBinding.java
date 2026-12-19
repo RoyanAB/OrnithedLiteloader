@@ -5,20 +5,17 @@
  */
 package com.mumfrey.liteloader.client.mixin;
 
-import java.util.Map;
-
+import net.minecraft.client.settings.KeyBinding;
 import org.apache.commons.lang3.NotImplementedException;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.gen.Accessor;
 
-import net.minecraft.client.settings.KeyBinding;
+import java.util.Map;
 
 @Mixin(KeyBinding.class)
-public interface IKeyBinding
-{
-    @Accessor(value = "CATEGORY_ORDER")
-    public static Map<String, Integer> getCategorySort()
-    {
-        throw new NotImplementedException("IKeyBinding mixin failed to apply");
-    }
+public interface IKeyBinding {
+	@Accessor(value = "CATEGORY_ORDER")
+	static Map<String, Integer> getCategorySort() {
+		throw new NotImplementedException("IKeyBinding mixin failed to apply");
+	}
 }

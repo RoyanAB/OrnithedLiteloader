@@ -1,8 +1,7 @@
 package com.mumfrey.webprefs.interfaces;
 
-public interface IWebPreferencesServiceMonitor
-{
-    public abstract void onKeyRequestFailed();
+public interface IWebPreferencesServiceMonitor {
+	void onKeyRequestFailed();
 
-    public abstract void onRequestFailed(Throwable th, int severity);
+	void onRequestFailed(Throwable th, int severity);
 }

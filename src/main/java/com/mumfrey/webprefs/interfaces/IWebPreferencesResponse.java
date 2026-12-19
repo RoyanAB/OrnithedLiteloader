@@ -4,23 +4,22 @@ import java.io.Serializable;
 import java.util.Map;
 import java.util.Set;
 
-public interface IWebPreferencesResponse extends Serializable
-{
-    public abstract String getResponse();
+public interface IWebPreferencesResponse extends Serializable {
+	String getResponse();
 
-    public abstract String getMessage();
-    
-    public abstract Throwable getThrowable();
+	String getMessage();
 
-    public abstract String getUUID();
-    
-    public abstract String getServerId();
-    
-    public abstract boolean hasSetters();
+	Throwable getThrowable();
 
-    public abstract Set<String> getSetters();
+	String getUUID();
 
-    public abstract boolean hasValues();
+	String getServerId();
 
-    public abstract Map<String, String> getValues();
+	boolean hasSetters();
+
+	Set<String> getSetters();
+
+	boolean hasValues();
+
+	Map<String, String> getValues();
 }

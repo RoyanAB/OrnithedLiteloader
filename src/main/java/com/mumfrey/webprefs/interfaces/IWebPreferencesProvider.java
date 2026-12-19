@@ -1,21 +1,20 @@
 package com.mumfrey.webprefs.interfaces;
 
+import net.minecraft.util.Session;
+
 import java.util.Map;
 import java.util.Set;
 
-import net.minecraft.util.Session;
+public interface IWebPreferencesProvider {
+	boolean isActive();
 
-public interface IWebPreferencesProvider
-{
-    public abstract boolean isActive();
+	String getHostName();
 
-    public abstract String getHostName();
+	Session getSession();
 
-    public abstract Session getSession();
-    
-    public abstract IWebPreferencesService getService();
+	IWebPreferencesService getService();
 
-    public boolean requestGet(IWebPreferencesClient client, String uuid, Set<String> keys, boolean getPrivate);
+	boolean requestGet(IWebPreferencesClient client, String uuid, Set<String> keys, boolean getPrivate);
 
-    public boolean requestSet(IWebPreferencesClient client, String uuid, Map<String, String> values, boolean setPrivate);
+	boolean requestSet(IWebPreferencesClient client, String uuid, Map<String, String> values, boolean setPrivate);
 }

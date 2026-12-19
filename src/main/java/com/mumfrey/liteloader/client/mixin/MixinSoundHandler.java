@@ -5,25 +5,22 @@
  */
 package com.mumfrey.liteloader.client.mixin;
 
-import org.spongepowered.asm.mixin.Mixin;
-import org.spongepowered.asm.mixin.Shadow;
-
 import com.mumfrey.liteloader.client.overlays.ISoundHandler;
-
 import net.minecraft.client.audio.SoundHandler;
 import net.minecraft.client.audio.SoundList;
 import net.minecraft.util.ResourceLocation;
+import org.spongepowered.asm.mixin.Mixin;
+import org.spongepowered.asm.mixin.Shadow;
 
 @Mixin(SoundHandler.class)
-public abstract class MixinSoundHandler implements ISoundHandler
-{
-    
-    @Shadow abstract void loadSoundResource(ResourceLocation location, SoundList sounds);
-    
-    @Override
-    public void addSound(ResourceLocation sound, SoundList soundList)
-    {
-        this.loadSoundResource(sound, soundList);
-    }
-    
+public abstract class MixinSoundHandler implements ISoundHandler {
+
+	@Shadow
+	abstract void loadSoundResource(ResourceLocation location, SoundList sounds);
+
+	@Override
+	public void addSound(ResourceLocation sound, SoundList soundList) {
+		this.loadSoundResource(sound, soundList);
+	}
+
 }

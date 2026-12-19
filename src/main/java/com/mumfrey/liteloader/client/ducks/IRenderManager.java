@@ -5,12 +5,11 @@
  */
 package com.mumfrey.liteloader.client.ducks;
 
-import java.util.Map;
-
 import net.minecraft.client.renderer.entity.Render;
 import net.minecraft.entity.Entity;
 
-public interface IRenderManager
-{
-    public abstract Map<Class<? extends Entity>, Render<? extends Entity>> getRenderMap();
+import java.util.Map;
+
+public interface IRenderManager {
+	Map<Class<? extends Entity>, Render<? extends Entity>> getRenderMap();
 }

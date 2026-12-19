@@ -5,23 +5,21 @@
  */
 package com.mumfrey.liteloader.client.mixin;
 
+import com.mumfrey.liteloader.client.ducks.IClientNetLoginHandler;
+import net.minecraft.client.network.NetHandlerLoginClient;
+import net.minecraft.network.NetworkManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import com.mumfrey.liteloader.client.ducks.IClientNetLoginHandler;
-
-import net.minecraft.client.network.NetHandlerLoginClient;
-import net.minecraft.network.NetworkManager;
-
 @Mixin(NetHandlerLoginClient.class)
-public abstract class MixinNetHandlerLoginClient implements IClientNetLoginHandler
-{
-    @Shadow @Final private NetworkManager networkManager;
-    
-    @Override
-    public NetworkManager getNetMgr()
-    {
-        return this.networkManager;
-    }
+public abstract class MixinNetHandlerLoginClient implements IClientNetLoginHandler {
+	@Shadow
+	@Final
+	private NetworkManager networkManager;
+
+	@Override
+	public NetworkManager getNetMgr() {
+		return this.networkManager;
+	}
 }

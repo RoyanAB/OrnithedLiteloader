@@ -5,25 +5,23 @@
  */
 package com.mumfrey.liteloader.client.mixin;
 
-import java.util.List;
-
+import com.mumfrey.liteloader.client.ducks.IReloadable;
+import net.minecraft.client.resources.IResourceManagerReloadListener;
+import net.minecraft.client.resources.SimpleReloadableResourceManager;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
 
-import com.mumfrey.liteloader.client.ducks.IReloadable;
-
-import net.minecraft.client.resources.IResourceManagerReloadListener;
-import net.minecraft.client.resources.SimpleReloadableResourceManager;
+import java.util.List;
 
 @Mixin(SimpleReloadableResourceManager.class)
-public abstract class MixinSimpleReloadableResourceManager implements IReloadable
-{
-    @Shadow @Final private List<IResourceManagerReloadListener> reloadListeners;
-    
-    @Override
-    public List<IResourceManagerReloadListener> getReloadListeners()
-    {
-        return this.reloadListeners;
-    }
+public abstract class MixinSimpleReloadableResourceManager implements IReloadable {
+	@Shadow
+	@Final
+	private List<IResourceManagerReloadListener> reloadListeners;
+
+	@Override
+	public List<IResourceManagerReloadListener> getReloadListeners() {
+		return this.reloadListeners;
+	}
 }

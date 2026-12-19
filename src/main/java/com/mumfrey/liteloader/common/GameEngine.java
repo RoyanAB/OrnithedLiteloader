@@ -5,79 +5,77 @@
  */
 package com.mumfrey.liteloader.common;
 
-import java.util.List;
-
 import net.minecraft.client.settings.KeyBinding;
 import net.minecraft.profiler.Profiler;
 import net.minecraft.server.MinecraftServer;
 
+import java.util.List;
+
 /**
- * @author Adam Mummery-Smith
- *
  * @param <TClient> Type of the client runtime, "Minecraft" on client and null
- *      on the server
+ *                  on the server
  * @param <TServer> Type of the server runtime, "IntegratedServer" on the
- *      client, "MinecraftServer" on the server 
+ *                  client, "MinecraftServer" on the server
+ * @author Adam Mummery-Smith
  */
-public interface GameEngine<TClient, TServer extends MinecraftServer>
-{
-    /**
-     * True if the environment is a client environment
-     */
-    public abstract boolean isClient();
+public interface GameEngine<TClient, TServer extends MinecraftServer> {
+	/**
+	 * True if the environment is a client environment
+	 */
+	boolean isClient();
 
-    /**
-     * True if the current environment is a server environment, always true on
-     * dedicated and true in single player.
-     */
-    public abstract boolean isServer();
+	/**
+	 * True if the current environment is a server environment, always true on
+	 * dedicated and true in single player.
+	 */
+	boolean isServer();
 
-    /**
-     * True if the client is "in game", always true on server 
-     */
-    public abstract boolean isInGame();
+	/**
+	 * True if the client is "in game", always true on server
+	 */
+	boolean isInGame();
 
-    /**
-     * True if the game loop's "isRunning" flag is true
-     */
-    public abstract boolean isRunning();
+	/**
+	 * True if the game loop's "isRunning" flag is true
+	 */
+	boolean isRunning();
 
-    /**
-     * True if the current world is single player, always false on the server
-     */
-    public abstract boolean isSinglePlayer();
+	/**
+	 * True if the current world is single player, always false on the server
+	 */
+	boolean isSinglePlayer();
 
-    /**
-     * Get the underlying client instance, returns a dummy on the server
-     */
-    public abstract TClient getClient();
+	/**
+	 * Get the underlying client instance, returns a dummy on the server
+	 */
+	TClient getClient();
 
-    /**
-     * Get the underlying server instance
-     */
-    public abstract TServer getServer();
+	/**
+	 * Get the underlying server instance
+	 */
+	TServer getServer();
 
-    /**
-     * Get the resources manager
-     */
-    public abstract Resources<?, ?> getResources();
+	/**
+	 * Get the resources manager
+	 */
+	Resources<?, ?> getResources();
 
-    /**
-     * Get the profiler instance
-     */
-    public abstract Profiler getProfiler();
+	/**
+	 * Get the profiler instance
+	 */
+	Profiler getProfiler();
 
-    /**
-     * Get the keybinding list, only supported on client will throw an exception
-     * on the server.
-     */
-    public abstract List<KeyBinding> getKeyBindings();
+	/**
+	 * Get the keybinding list, only supported on client will throw an exception
+	 * on the server.
+	 */
+	List<KeyBinding> getKeyBindings();
 
-    /**
-     * Set the keybinding list, only supported on client will throw an exception
-     * on the server.
-     * 
-     * @param keyBindings
-     */
-    public abstract void setKeyBindings(List<KeyBinding> keyBindings);
+	/**
+	 * Set the keybinding list, only supported on client will throw an exception
+	 * on the server.
+	 *
+	 * @param keyBindings
+	 */
+	void setKeyBindings(List<KeyBinding> keyBindings);
 }

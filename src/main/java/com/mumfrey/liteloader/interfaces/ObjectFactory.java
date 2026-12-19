@@ -13,38 +13,35 @@ import com.mumfrey.liteloader.core.ServerPluginChannels;
 import com.mumfrey.liteloader.permissions.PermissionsManagerClient;
 import com.mumfrey.liteloader.permissions.PermissionsManagerServer;
 import com.mumfrey.liteloader.util.Input;
-
 import net.minecraft.server.MinecraftServer;
 
 /**
  * Factory for generating loader managament objects based on the environment
- * 
- * @author Adam Mummery-Smith
  *
  * @param <TClient> Type of the client runtime, "Minecraft" on client and null
- *      on the server
+ *                  on the server
  * @param <TServer> Type of the server runtime, "IntegratedServer" on the client
- *      "MinecraftServer" on the server 
+ *                  "MinecraftServer" on the server
+ * @author Adam Mummery-Smith
  */
-public interface ObjectFactory<TClient, TServer extends MinecraftServer>
-{
-    public abstract LiteLoaderEventBroker<TClient, TServer> getEventBroker();
+public interface ObjectFactory<TClient, TServer extends MinecraftServer> {
+	LiteLoaderEventBroker<TClient, TServer> getEventBroker();
 
-    public abstract PacketEvents getPacketEventBroker();
+	PacketEvents getPacketEventBroker();
 
-    public abstract Input getInput();
+	Input getInput();
 
-    public abstract GameEngine<TClient, TServer> getGameEngine();
+	GameEngine<TClient, TServer> getGameEngine();
 
-    public abstract PanelManager<?> getPanelManager();
+	PanelManager<?> getPanelManager();
 
-    public abstract ClientPluginChannels getClientPluginChannels();
+	ClientPluginChannels getClientPluginChannels();
 
-    public abstract ServerPluginChannels getServerPluginChannels();
+	ServerPluginChannels getServerPluginChannels();
 
-    public abstract PermissionsManagerClient getClientPermissionManager();
+	PermissionsManagerClient getClientPermissionManager();
 
-    public abstract PermissionsManagerServer getServerPermissionManager();
+	PermissionsManagerServer getServerPermissionManager();
 
-    public abstract void preBeginGame();
+	void preBeginGame();
 }

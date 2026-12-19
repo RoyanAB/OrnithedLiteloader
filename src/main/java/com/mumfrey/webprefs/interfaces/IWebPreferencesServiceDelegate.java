@@ -1,16 +1,14 @@
 package com.mumfrey.webprefs.interfaces;
 
+import com.mumfrey.webprefs.framework.RequestFailureReason;
 import net.minecraft.util.Session;
 
-import com.mumfrey.webprefs.framework.RequestFailureReason;
+public interface IWebPreferencesServiceDelegate {
+	String getHostName();
 
-public interface IWebPreferencesServiceDelegate
-{
-    public abstract String getHostName();
+	Session getSession();
 
-    public abstract Session getSession();
+	void onReceivedResponse(IWebPreferencesRequest request, IWebPreferencesResponse response);
 
-    public abstract void onReceivedResponse(IWebPreferencesRequest request, IWebPreferencesResponse response);
-    
-    public abstract void onRequestFailed(IWebPreferencesRequest request, Throwable th, RequestFailureReason reason);
+	void onRequestFailed(IWebPreferencesRequest request, Throwable th, RequestFailureReason reason);
 }
