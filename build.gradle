@@ -24,11 +24,6 @@ repositories {
 	}
 }
 
-configurations {
-	// Used to embed compatibility classes needed by the legacy LiteLoader API in the final mod jar.
-	launchWrapperBundle
-}
-
 dependencies {
 	minecraft "com.mojang:minecraft:${project.minecraft_version}"
 	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
@@ -36,32 +31,18 @@ dependencies {
 	// port: build LiteLoader's original MCP-named sources without renaming them
 	mappings ploceus.mcpMappings('stable', '1.12', '39')
 
-	// LiteLoader's bytecode utilities use ASM; Fabric Loader provides ASM at runtime.
-	// Do not bundle or relocate ASM here: LiteLoader's public ClassTransformer/ByteCodeUtilities
-	// API exposes org.objectweb.asm types that litemod class transformers link against.
-	implementation 'org.ow2.asm:asm:9.8'
-	implementation 'org.ow2.asm:asm-commons:9.8'
-	implementation 'org.ow2.asm:asm-tree:9.8'
-	implementation 'org.ow2.asm:asm-util:9.8'
-	implementation 'org.ow2.asm:asm-analysis:9.8'
-
 	// LiteLoader's original API signatures reference LaunchWrapper types; do not use its tweaker pipeline.
 	// It is only needed in development runs; the compatibility classes are embedded in the final mod jar.
-	compileOnly('net.minecraft:launchwrapper:1.12') {
+	implementation(include('net.minecraft:launchwrapper:1.12')) {
 		exclude group: 'org.ow2.asm' // Fabric Loader provides the ASM runtime
 	}
-	runtimeOnly('net.minecraft:launchwrapper:1.12') {
-		exclude group: 'org.ow2.asm'
-	}
-	launchWrapperBundle('net.minecraft:launchwrapper:1.12') {
-		exclude group: 'org.ow2.asm'
-	}
 
-	// Runtime remapping of official/Notch-named litemods. This is a plain library dependency:
-	// MRA is not remapped (it has no Minecraft references) and its nested Fabric mods stay intact.
+	// Keep MRA as a plain implementation: Loom's modImplementation remapping strips its nested jars
+	// (WFVAIO/SpASM), which makes MRA fail during preLaunch. MRA has no Minecraft references, so it
+	// does not need Loom's mod remapper.
 	implementation "maven.modrinth:mod-remapping-api:${project.mod_remapping_api}"
-	// We only compile against SPASM's transformer API; the SPASM mod itself is supplied by MRA at runtime.
-	compileOnly "maven.modrinth:spasm:${project.spasm_version}"
+	// SpASM is nested inside MRA at runtime, but MRA's nested jar is not exposed to the compile classpath.
+	modImplementation "maven.modrinth:spasm:0.2"
 
 	ploceus.dependOsl(project.osl_version)
 }
@@ -76,15 +57,6 @@ loom {
 		client {
 			// port: MRA's dev classpath detection expects unshaded tinyremapper; use its bundled shaded libs instead
 			property 'fabric-mod-remapper-api.dev', 'true'
-		}
-	}
-}
-
-// port: never block automated dev runs on Loom's Windows Microsoft credential prompt
-tasks.configureEach {
-	if (it.name == 'runClient' || it.name == 'runServer') {
-		if (it.hasProperty('microsoftAuthenticationEnabled')) {
-			it.microsoftAuthenticationEnabled.set(false)
 		}
 	}
 }
@@ -111,12 +83,6 @@ java {
 jar {
 	from('LICENSE') {
 		rename { "${it}_${base.archivesName.get()}" }
-	}
-	// port: ship LaunchWrapper classes for production runtime compatibility with LiteLoader's API types
-	from({
-		configurations.launchWrapperBundle.files.collect { zipTree(it) }
-	}) {
-		include 'net/minecraft/launchwrapper/**'
 	}
 }
 

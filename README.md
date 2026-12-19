@@ -63,10 +63,12 @@ The dev `runClient` task can be run with:
 - [Mod Remapping API](https://modrinth.com/mod/mod-remapping-api) 1.27.0+ (1.30.0 used in development).
     - In production, install Mod Remapping API as a normal mod. It brings its own nested dependencies (SpASM, WFVAIO,
       etc.).
-    - In development, `mod-remapping-api` is declared as a plain `implementation` dependency so Loom does not remap it
-      and its nested jars remain intact. Its nested mods are then discovered by Fabric Loader normally.
-    - `spasm` is only a `compileOnly` dependency in the build because the Fabric layer only compiles against its
-      transformer API; the runtime SpASM mod is provided by Mod Remapping API.
+    - In development, `mod-remapping-api` stays a plain `implementation` dependency so Loom does not remap it and its
+      nested jars remain intact. `modImplementation` cannot be used for MRA here: Loom strips the nested `jars` entries
+      from remapped mods, which breaks MRA's WFVAIO/SpASM nested mods at preLaunch.
+    - SpASM is also declared explicitly as `modImplementation "maven.modrinth:spasm:0.2"` (matching the
+      Fabricated-Rift build) so its transformer API is available to the compiler; Mod Remapping API still supplies its
+      own nested runtime mods.
     - The client run config sets `fabric-mod-remapper-api.dev=true` so Mod Remapping API uses its bundled
       TinyRemapper/MappingIO classes in this dev setup.
 - LaunchWrapper is embedded into the final jar only for legacy API type compatibility; its tweaker/classloader pipeline
