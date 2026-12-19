@@ -725,15 +725,7 @@ public abstract class ByteCodeUtilities
     public static byte[] applyTransformers(String className, byte[] basicClass, IClassTransformer source)
     {
         //port: LiteLoader class transformers are driven by LiteLoaderTransformerRegistry on Fabric
-        //final List<IClassTransformer> transformers = Launch.classLoader.getTransformers();
-        //for (final IClassTransformer transformer : transformers)
-        //{
-        //    if (transformer != source)
-        //    {
-        //        basicClass = transformer.transform(className, className, basicClass);
-        //    }
-        //}
-        return basicClass;
+        return cn.royan.ornithedliteloader.transform.LiteLoaderTransformerRegistry.applyTransformers(className, basicClass, source);
     }
 
     /**

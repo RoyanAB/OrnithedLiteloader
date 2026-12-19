@@ -6,6 +6,8 @@
 package com.mumfrey.liteloader.core.runtime;
 
 import java.lang.reflect.Field;
+
+import cn.royan.ornithedliteloader.util.RuntimeNames;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -220,9 +222,12 @@ public final class Packets extends Obf
 
     public static int indexOf(String packetClassName)
     {
+        //port: Fabric runtime class names are named in development and intermediary in production
+        String officialName = RuntimeNames.toOfficial(packetClassName);
         for (Packets packet : Packets.packets)
         {
-            if (packet.name.equals(packetClassName) || packet.shortName.equals(packetClassName) || packet.obf.equals(packetClassName))
+            if (packet.name.equals(packetClassName) || packet.shortName.equals(packetClassName) || packet.obf.equals(packetClassName)
+                    || (officialName != null && packet.obf.equals(officialName)))
             {
                 return packet.index;
             }

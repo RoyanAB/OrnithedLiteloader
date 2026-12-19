@@ -91,6 +91,5 @@ public interface LoaderEnvironment extends GameEnvironment
 
     public abstract boolean addCascadedTweaker(String tweakClass, int priority);
 
-    //port: LaunchWrapper ClassTransformerManager is disabled on Fabric
-    //public abstract ClassTransformerManager getTransformerManager();
+    public abstract ClassTransformerManager getTransformerManager();
 }

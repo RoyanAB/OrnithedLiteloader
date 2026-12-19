@@ -72,15 +72,26 @@ public class LiteLoaderTransformerRegistry implements RawClassTransformer
     @Override
     public Optional<byte[]> transform(ClassLoader classLoader, String className, byte[] bytes)
     {
-        if (!loaded || loading || TRANSFORMERS.isEmpty() || bytes == null)
+        if (!loaded || loading || bytes == null)
         {
             return Optional.empty();
         }
 
-        String transformedName = className.replace('/', '.');
         byte[] current = bytes;
         boolean changed = false;
+        byte[] packetResult = PacketEventTransformer.transform(className, current);
+        if (packetResult != null)
+        {
+            current = packetResult;
+            changed = true;
+        }
 
+        if (TRANSFORMERS.isEmpty())
+        {
+            return changed ? Optional.of(current) : Optional.empty();
+        }
+
+        String transformedName = className.replace('/', '.');
         synchronized (TRANSFORM_LOCK)
         {
             for (IClassTransformer transformer : TRANSFORMERS)
@@ -113,6 +124,46 @@ public class LiteLoaderTransformerRegistry implements RawClassTransformer
     public ImmutableSet<TransformationPhase> getPhases()
     {
         return ImmutableSet.of(TransformationPhase.BEFORE_MIXINS);
+    }
+
+    /**
+     * Applies the other registered litemod class transformers to the supplied
+     * class bytes, matching LiteLoader's ByteCodeUtilities.applyTransformers API.
+     */
+    public static byte[] applyTransformers(String className, byte[] basicClass, IClassTransformer source)
+    {
+        if (basicClass == null || TRANSFORMERS.isEmpty())
+        {
+            return basicClass;
+        }
+
+        byte[] current = basicClass;
+        String transformedName = className.replace('/', '.');
+        synchronized (TRANSFORM_LOCK)
+        {
+            for (IClassTransformer transformer : TRANSFORMERS)
+            {
+                if (transformer == source)
+                {
+                    continue;
+                }
+                try
+                {
+                    byte[] result = transformer.transform(transformedName, transformedName, current);
+                    if (result != null && result != current)
+                    {
+                        current = result;
+                    }
+                }
+                catch (Throwable th)
+                {
+                    Log.severe(th, "Class transformer %s failed on %s",
+                            transformer.getClass().getName(), transformedName);
+                    throw new RuntimeException("LiteLoader class transformer failed on " + transformedName, th);
+                }
+            }
+        }
+        return current;
     }
 
     public static int getTransformerCount()

@@ -9,7 +9,7 @@ LiteLoader 1.12.2 ported to Fabric Loader for the Ornithed/Fabric 1.12.2 develop
   - `bootstrap` — Fabric `preLaunch` entrypoint and LiteLoader lifecycle bridge
   - `loader` — environment, properties, enumerator, litemod container, cache scanner, legacy mixin compatibility patch
   - `remap` — Mod Remapping API v2 context for litemods
-  - `transform` — SPASM raw class transformer bridge for litemod `classTransformerClasses`
+  - `transform` — SPASM raw class transformer bridge for litemod `classTransformerClasses`, plus packet event injection replacing the old LaunchWrapper packet transformer
   - `api` — Fabric API provider/adapter around LiteLoader's client core API
 
 ## Build
@@ -62,5 +62,6 @@ The dev `runClient` task can be run with:
 
 - `classTransformerClasses` from litemod metadata are supported via SPASM raw class transformations.
 - Legacy (Mixin 0.7-era) `@Overwrite` methods with lower visibility than the target are widened to `public` in the remapped cache jar (needed by e.g. Carpet Client).
-- `tweakClass` and old LiteLoader JSON `ModEvents` transformer injection are not supported.
-- Tested in development with `Carpet.Client-v1.4c (1).litemod`: remapping, mixin application, class transformer execution and resource pack registration all work.
+- `tweakClass` and old LiteLoader JSON `ModEvents`/legacy event-injection transformer classes are not supported and their dead source files were removed.
+- Packet events are injected into all LiteLoader packet classes by `PacketEventTransformer`; this drives `PluginChannelListener`, `ChatListener`/`ChatFilter`, `JoinGameListener`, `PreJoinGameListener`, `PostLoginListener`, `ServerChatFilter`, `PacketHandler` and the permissions manager.
+- Tested in development with Carpet Client, Item Scroller, Litematica, MaLiLib, MiniHUD, TellMe and Tweakeroo: remapping, mixin application, class transformer execution, resource pack registration, packet event dispatch and gameplay startup all work.

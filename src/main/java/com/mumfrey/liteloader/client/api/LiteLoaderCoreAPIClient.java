@@ -35,16 +35,10 @@ public class LiteLoaderCoreAPIClient extends LiteLoaderCoreAPI
 {
     private static final String PKG_LITELOADER_CLIENT = LiteLoaderCoreAPI.PKG_LITELOADER + ".client";
 
-    private static final String[] requiredTransformers = {
-            LiteLoaderCoreAPI.PKG_LITELOADER + ".transformers.event.EventProxyTransformer",
-            LiteLoaderCoreAPI.PKG_LITELOADER + ".launch.LiteLoaderTransformer",
-            LiteLoaderCoreAPIClient.PKG_LITELOADER_CLIENT + ".transformers.CrashReportTransformer"
-    };
+    //port: LaunchWrapper transformers are disabled on Fabric; packet events use PacketEventTransformer
+    private static final String[] requiredTransformers = new String[0];
 
-    private static final String[] requiredDownstreamTransformers = {
-            LiteLoaderCoreAPI.PKG_LITELOADER_COMMON + ".transformers.LiteLoaderPacketTransformer",
-            LiteLoaderCoreAPI.PKG_LITELOADER + ".transformers.event.json.ModEventInjectionTransformer"
-    };
+    private static final String[] requiredDownstreamTransformers = new String[0];
 
     private static final String[] clientMixinConfigs = new String[] {
             "mixins.liteloader.client.json",

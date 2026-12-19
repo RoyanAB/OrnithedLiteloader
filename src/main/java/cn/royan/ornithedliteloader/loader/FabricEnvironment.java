@@ -8,6 +8,7 @@ import com.mumfrey.liteloader.core.EnabledModsList;
 import com.mumfrey.liteloader.core.LiteLoaderVersion;
 import com.mumfrey.liteloader.core.api.repository.Repository;
 import com.mumfrey.liteloader.interfaces.LoaderEnumerator;
+import com.mumfrey.liteloader.launch.ClassTransformerManager;
 import com.mumfrey.liteloader.launch.LoaderEnvironment;
 import com.mumfrey.liteloader.launch.LoaderProperties;
 
@@ -132,6 +133,13 @@ public class FabricEnvironment implements LoaderEnvironment
     public boolean addCascadedTweaker(String tweakClass, int priority)
     {
         return false;
+    }
+
+    @Override
+    public ClassTransformerManager getTransformerManager()
+    {
+        //port: LaunchWrapper ClassTransformerManager is kept only for API compatibility on Fabric
+        return null;
     }
 
     @Override

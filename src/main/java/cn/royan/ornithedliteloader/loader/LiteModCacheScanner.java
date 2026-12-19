@@ -1,6 +1,7 @@
 package cn.royan.ornithedliteloader.loader;
 
 import cn.royan.ornithedliteloader.transform.LiteLoaderTransformerRegistry;
+import cn.royan.ornithedliteloader.transform.PacketEventTransformer;
 import cn.royan.ornithedliteloader.util.Log;
 import io.github.fabriccompatibilitylayers.modremappingapi.api.v2.CacheHandler;
 import net.fabricmc.loader.impl.launch.FabricLauncherBase;
@@ -151,6 +152,7 @@ public final class LiteModCacheScanner
             addToClassPath(container.toFile().toPath());
         }
         registerMixins(containers);
+        PacketEventTransformer.initialize();
         LiteLoaderTransformerRegistry.loadTransformers(containers);
         return containers;
     }
